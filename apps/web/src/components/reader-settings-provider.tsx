@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { defaultReaderSettings, readerFonts, readerSettingsSchema, readerThemes, settingsStorageKey, type ReaderSettings } from '@/lib/reader-settings';
+import { defaultReaderSettings, legacySettingsStorageKey, readerFonts, readerSettingsSchema, readerThemes, settingsStorageKey, type ReaderSettings } from '@/lib/reader-settings';
 
 const SettingsContext = createContext<{
   settings: ReaderSettings;
@@ -19,7 +19,7 @@ export function ReaderSettingsProvider({ children }: { children: ReactNode }) {
         setSettings(result.success ? result.data : defaultReaderSettings);
       } catch { setSettings(defaultReaderSettings); }
     }
-    try { restore(localStorage.getItem(settingsStorageKey)); } catch { /* Storage may be unavailable. */ }
+    try { restore(localStorage.getItem(settingsStorageKey) ?? localStorage.getItem(legacySettingsStorageKey)); } catch { /* Storage may be unavailable. */ }
     setReady(true);
     function onStorage(event: StorageEvent) { if (event.key === settingsStorageKey || event.key === null) restore(event.newValue); }
     window.addEventListener('storage', onStorage);

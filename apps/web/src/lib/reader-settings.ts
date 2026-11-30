@@ -11,7 +11,8 @@ export const readerSettingsSchema = z.object({
   theme: z.enum(['light', 'dark', 'sepia', 'slate', 'forest', 'rose', 'solarized', 'lavender', 'system']),
 });
 export type ReaderSettings = z.infer<typeof readerSettingsSchema>;
-export const settingsStorageKey = 'bigganbarta-reader-settings-v1';
+export const settingsStorageKey = 'biggan-darpan-reader-settings-v2';
+export const legacySettingsStorageKey = 'bigganbarta-reader-settings-v1';
 export const defaultReaderSettings: ReaderSettings = {
   font: 'purno', fontSize: 22, width: 'comfortable', align: 'center', indent: false, lineHeight: 1.9, paragraphSpacing: 24, theme: 'light',
 };
@@ -38,4 +39,4 @@ export const readerThemes: { value: ReaderSettings['theme']; label: string; swat
   { value: 'system', label: 'ডিভাইস', swatch: 'linear-gradient(90deg,#fff 50%,#141414 50%)' },
 ];
 
-export const themeBootstrap = `(function(){try{var p=JSON.parse(localStorage.getItem('${settingsStorageKey}')||'{}');var t=${JSON.stringify(readerThemes.map(({ value }) => value))}.includes(p.theme)?p.theme:'light';document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;}catch(e){}})();`;
+export const themeBootstrap = `(function(){try{var p=JSON.parse(localStorage.getItem('${settingsStorageKey}')||localStorage.getItem('${legacySettingsStorageKey}')||'{}');var t=${JSON.stringify(readerThemes.map(({ value }) => value))}.includes(p.theme)?p.theme:'light';document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;}catch(e){}})();`;
