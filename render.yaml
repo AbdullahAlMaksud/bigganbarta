@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     buildCommand: corepack pnpm install --frozen-lockfile --prod=false && corepack pnpm exec turbo run build --filter=@ai-news/server
-    startCommand: corepack pnpm --filter @ai-news/server start
+    startCommand: node apps/server/dist/index.js
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
