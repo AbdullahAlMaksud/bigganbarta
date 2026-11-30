@@ -34,6 +34,8 @@
     overflow-wrap: anywhere;
   }
 
+  [id] { scroll-margin-top: 6rem; }
+
   a:focus-visible, button:focus-visible {
     @apply outline outline-2 outline-offset-4 outline-ring;
   }

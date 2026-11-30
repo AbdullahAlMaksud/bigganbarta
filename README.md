@@ -77,6 +77,22 @@ The Blueprint uses the Free plan. Render suspends idle Free services after 15 mi
 
 **Vercel.** Import the same Git repository as a Next.js project. Set **Root Directory** to `apps/web`, enable **Include source files outside of the Root Directory**, and select Node.js 22.x or 24.x. Set `ENABLE_EXPERIMENTAL_COREPACK=1` so Vercel uses the pinned pnpm version. Keep the default install command and set the build command to `cd ../.. && pnpm exec turbo run build --filter=@ai-news/web`. Set `NEWS_API_URL` to the Render service's HTTPS origin and `API_SECRET` to the same value configured on Render. Deploy. Add the final Vercel origin to `CORS_ORIGINS` on Render if it differs from the value supplied at setup. The backend completes each run independently of Vercel's short start/status requests. [Vercel monorepos](https://vercel.com/docs/monorepos) · [Corepack on Vercel](https://vercel.com/docs/builds/configure-a-build#corepack)
 
+## Production deployments
+
+The private repository is `AbdullahAlMaksud/bigganbarta`. Push changes to `main` to deploy the Render service `bigganbarta-server`. The Vercel project is `al-maksud-labs/bigganbarta`; its GitHub repository permission is pending. Until connected, deploy the reader from the repository root with `vercel.cmd deploy --prod --yes --scope al-maksud-labs`.
+
+- Reader: https://bigganbarta.vercel.app
+- API: https://bigganbarta-server.onrender.com
+- MCP: https://bigganbarta-server.onrender.com/mcp
+
+Production environment variables are configured in the hosting dashboards. Keep local `.env` files out of Git. If a build fails, inspect its deployment logs before pushing another change.
+
+## Reader branding, scrolling and SEO
+
+The `public/brand` assets contain an outlined Bengali ব logo, a wordmark, favicons, and a 1200×630 social preview. The lettering uses Noto Serif Bengali under the included SIL Open Font License. The slim square navigation links to the latest articles, sources, and collection panel. Lenis smooths wheel scrolling, honors reduced-motion preferences, and preserves native touch scrolling.
+
+Set `SITE_URL` to the reader's public origin when using a custom domain. The default is `https://bigganbarta.vercel.app`. Pages expose canonical URLs, Bengali Open Graph/Twitter cards, and website/article/breadcrumb JSON-LD. `/sitemap.xml` lists available articles and refreshes hourly. `/robots.txt` excludes API routes; preview deployments are marked noindex. Search Console verification and sitemap submission require the domain owner's account.
+
 ## Verify the build
 
 ```powershell

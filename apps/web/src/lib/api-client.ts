@@ -13,14 +13,20 @@ export function apiUrl(path: string) {
   return new URL(path, base);
 }
 
-async function read<T>(path: string, schema: ZodType<T>) {
+async function read<T>(path: string, schema: ZodType<T>, cacheSeconds?: number) {
   const response = await fetch(apiUrl(path), {
-    cache: 'no-store',
+    ...(cacheSeconds === undefined ? { cache: 'no-store' as const } : { next: { revalidate: cacheSeconds } }),
     signal: AbortSignal.timeout(90000),
   });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error('News API returned HTTP ' + response.status);
   return schema.parse(await response.json());
+}
+
+export async function fetchSitemapNews(page: number) {
+  const news = await read('/api/v1/news?category=science&limit=50&page=' + page, newsListSchema, 3600);
+  if (!news) throw new Error('The news sitemap is unavailable');
+  return news;
 }
 
 export async function fetchNews(category: Category | undefined, page: number) {

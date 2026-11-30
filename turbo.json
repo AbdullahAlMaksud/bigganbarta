@@ -4,7 +4,8 @@
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
-      "env": ["NEWS_API_URL"],
+      "env": ["NEWS_API_URL", "SITE_URL", "VERCEL_ENV"],
+      "passThroughEnv": ["API_SECRET", "ENABLE_EXPERIMENTAL_COREPACK"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"]
     },
     "typecheck": {

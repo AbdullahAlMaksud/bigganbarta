@@ -11,6 +11,8 @@ import { Separator } from '@/components/ui/separator';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { CoverGallery } from '@/components/cover-gallery';
 import { ArticleBody } from '@/components/article-body';
+import { JsonLd } from '@/components/json-ld';
+import { siteHref, siteName, socialImage } from '@/lib/site-config';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -26,13 +28,49 @@ const loadArticle = cache(async (id: string) => {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await loadArticle((await params).id);
-  return { title: article.title, description: article.excerpt };
+  const url = siteHref('/article/' + article.id);
+  const images = article.coverImages.length > 0
+    ? article.coverImages.map((image) => ({ url: image.src, alt: image.alt || article.title })) : [socialImage];
+  return {
+    title: article.title, description: article.excerpt,
+    alternates: { canonical: url, languages: { 'bn-BD': url } },
+    openGraph: {
+      type: 'article', locale: 'bn_BD', siteName, title: article.title, description: article.excerpt,
+      url, publishedTime: article.publishedDate, section: 'বিজ্ঞান', images,
+    },
+    twitter: { card: 'summary_large_image', title: article.title, description: article.excerpt, images },
+  };
 }
 
 export default async function ArticlePage({ params }: Props) {
   const article = await loadArticle((await params).id);
   return (
     <main id="main" className="mx-auto max-w-[54rem] px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
+      <JsonLd data={{
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'NewsArticle', '@id': siteHref('/article/' + article.id + '#article'),
+            headline: article.title, description: article.excerpt, inLanguage: 'bn-BD', articleSection: 'বিজ্ঞান',
+            url: siteHref('/article/' + article.id), mainEntityOfPage: siteHref('/article/' + article.id),
+            datePublished: article.publishedDate, isAccessibleForFree: true,
+            image: article.coverImages.length > 0 ? article.coverImages.map(({ src }) => src) : [siteHref(socialImage.url)],
+            publisher: { '@type': 'Organization', name: siteName, url: siteHref('/'), logo: { '@type': 'ImageObject', url: siteHref('/brand/logo-mark.png'), width: 512, height: 512 } },
+            creditText: 'এই প্রতিবেদনটি AI-এর সহায়তায় বাংলায় অনূদিত। মূল প্রতিবেদনের সূত্র নিচে দেওয়া আছে।',
+            citation: article.originalSources.map(({ url }) => url),
+            ...(article.translatedSource ? {
+              isBasedOn: article.translatedSource.url,
+              translationOfWork: { '@type': 'NewsArticle', url: article.translatedSource.url, publisher: { '@type': 'Organization', name: article.translatedSource.name } },
+            } : {}),
+          },
+          {
+            '@type': 'BreadcrumbList', itemListElement: [
+              { '@type': 'ListItem', position: 1, name: siteName, item: siteHref('/') },
+              { '@type': 'ListItem', position: 2, name: article.title, item: siteHref('/article/' + article.id) },
+            ],
+          },
+        ],
+      }} />
       <Button asChild variant="outline" className="mb-8"><Link href="/">সব খবর</Link></Button>
       <article>
         <header>

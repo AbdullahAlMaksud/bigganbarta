@@ -95,7 +95,7 @@ export function PipelinePanel() {
     : Math.max(0, activeStep) * 15;
 
   return (
-    <Card className="mb-8">
+    <Card id="collect-news" className="mb-8 scroll-mt-24">
       <CardContent className="p-5 sm:p-6">
         <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
           <div>
