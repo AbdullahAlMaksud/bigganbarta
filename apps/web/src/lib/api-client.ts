@@ -30,7 +30,7 @@ export async function fetchSitemapNews(page: number) {
 }
 
 export async function fetchNews(category: Category | undefined, page: number) {
-  const params = new URLSearchParams({ page: String(page), limit: '10' });
+  const params = new URLSearchParams({ page: String(page), limit: '9' });
   if (category) params.set('category', category);
   const news = await read('/api/v1/news?' + params, newsListSchema);
   if (!news) throw new Error('The news listing is unavailable');

@@ -21,7 +21,7 @@ const steps = [
 ];
 const activeStages = new Set(steps.map(({ key }) => key));
 
-export function PipelinePanel() {
+export function PipelinePanel({ onArticleOpen }: { onArticleOpen?: () => void }) {
   const router = useRouter();
   const [job, setJob] = useState<PipelineJob | null>(null);
   const [busy, setBusy] = useState(false);
@@ -176,7 +176,7 @@ export function PipelinePanel() {
                 <ul className="mt-3 space-y-2 text-base">
                   {articles.map((article) => (
                     <li key={article.id}>
-                      <Link className="text-link" href={'/article/' + article.id}>{article.title}</Link>
+                      <Link className="text-link" href={'/article/' + article.id} onClick={onArticleOpen}>{article.title}</Link>
                     </li>
                   ))}
                 </ul>

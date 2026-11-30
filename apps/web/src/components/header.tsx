@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ReaderSettingsDialog } from '@/components/reader-settings-dialog';
 import { SourcesDropdown } from '@/components/sources-dropdown';
+import { PipelineDialog } from '@/components/pipeline-dialog';
 
 export function Header() {
   return (
@@ -15,7 +16,7 @@ export function Header() {
           <Link href="/#latest-news" className="hidden items-center whitespace-nowrap border-r border-border px-4 text-base font-medium transition-colors hover:bg-primary hover:text-primary-foreground sm:flex">সব খবর</Link>
           <SourcesDropdown />
           <ReaderSettingsDialog />
-          <Link href="/#collect-news" className="flex items-center whitespace-nowrap border-r border-border bg-primary px-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-80 sm:px-5 sm:text-base">নতুন খবর</Link>
+          <PipelineDialog />
         </nav>
       </div>
     </header>
