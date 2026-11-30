@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { newsQuerySchema, newsSources } from '@ai-news/shared';
+import { newsQuerySchema } from '@ai-news/shared';
 import { NewsCard } from '@/components/news-card';
-import { PipelinePanel } from '@/components/pipeline-panel';
+import { PipelineAccordion } from '@/components/pipeline-accordion';
 import { Button } from '@/components/ui/button';
 import { fetchNews } from '@/lib/api-client';
 import { banglaNumber, newsHref } from '@/lib/news-format';
@@ -48,21 +48,11 @@ export default async function Home({ searchParams }: Props) {
             বিশ্বের বিজ্ঞানের খবর, AI-এর সহায়তায় সম্পূর্ণ বাংলায় অনূদিত।
           </p>
         </section>
-        <PipelinePanel />
+        <PipelineAccordion />
       </div>
-      <nav id="sources" aria-label="সংবাদমাধ্যম" className="border-y border-neutral-800 bg-neutral-950 text-white">
-        <div className="site-container grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
-          {newsSources.map((source) => (
-            <a key={source.domain} href={'https://' + source.domain} lang="en"
-              className="border-b border-r border-neutral-800 px-3 py-5 text-center font-mono text-xs tracking-wide underline-offset-4 hover:bg-neutral-900 hover:underline sm:py-7 lg:border-b-0">
-              {source.name}
-            </a>
-          ))}
-        </div>
-      </nav>
       <section aria-labelledby="latest-news" className="site-container grid gap-7 py-10 sm:py-16 lg:grid-cols-[7rem_1fr] lg:gap-8">
         <div className="lg:border-r lg:pr-6">
-          <h2 id="latest-news" className="font-editorial text-3xl font-semibold lg:sticky lg:top-8 lg:[writing-mode:vertical-rl]">সর্বশেষ</h2>
+          <h2 id="latest-news" className="font-editorial text-3xl font-semibold lg:sticky lg:top-24 lg:[writing-mode:vertical-rl]">সর্বশেষ</h2>
         </div>
         <div className="min-w-0">
           {articles.length === 0 ? (
@@ -75,7 +65,7 @@ export default async function Home({ searchParams }: Props) {
           {(page > 1 || hasMore) && (
             <nav aria-label="খবরের পাতা" className="mt-8 flex items-center justify-center gap-4">
               {page > 1 && <Button asChild variant="outline"><Link href={newsHref(category, page - 1)}>আগের পাতা</Link></Button>}
-              <span className="text-sm text-muted-foreground">পাতা {banglaNumber.format(page)}</span>
+              <span aria-current="page" className="border border-foreground px-4 py-2 text-sm">পাতা {banglaNumber.format(page)}</span>
               {hasMore && page < 1000 && <Button asChild variant="outline"><Link href={newsHref(category, page + 1)}>পরের পাতা</Link></Button>}
             </nav>
           )}

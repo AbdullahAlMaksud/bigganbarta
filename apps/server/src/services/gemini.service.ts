@@ -1,5 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-import { banglaStorySchema, articleTextSegments, articlePlainText, articleBodySchema } from '@ai-news/shared';
+import { banglaStorySchema, articleTextSegments, articlePlainText, articleBodySchema, articleContentVersion } from '@ai-news/shared';
 import type { ArticleBlock } from '@ai-news/shared';
 import { setTimeout as delay } from 'node:timers/promises';
 import { z } from 'zod';
@@ -168,7 +168,7 @@ export function createGemini(env: Pick<AppEnv, 'GEMINI_API_KEY' | 'GEMINI_MODEL'
         }
       }
       if (!translatedTitle) throw new Error('The article has no translatable text');
-      return { title: translatedTitle, body, translation: articlePlainText(body), translationVersion: 2 };
+      return { title: translatedTitle, body, translation: articlePlainText(body), translationVersion: articleContentVersion };
     },
   };
 }

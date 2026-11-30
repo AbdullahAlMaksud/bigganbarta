@@ -25,7 +25,7 @@ export const articleListSchema: z.ZodType<ArticleList> = z.lazy(() => z.object({
   })).max(500),
 }));
 
-export const articleBlockSchema = z.union([
+const standardArticleBlockSchema = z.union([
   z.object({ type: z.literal('paragraph'), content }),
   z.object({ type: z.literal('heading'), level: z.number().int().min(2).max(6), content }),
   z.object({ type: z.literal('quote'), paragraphs: z.array(content).max(100), attribution: content }),
@@ -45,6 +45,10 @@ export const articleBlockSchema = z.union([
   z.object({ type: z.literal('code'), text: z.string().max(60000) }),
   z.object({ type: z.literal('divider') }),
 ]);
+export const articleBlockSchema = z.union([
+  standardArticleBlockSchema,
+  z.object({ type: z.literal('callout'), blocks: z.array(standardArticleBlockSchema).min(1).max(100) }),
+]);
 export type ArticleBlock = z.infer<typeof articleBlockSchema>;
 export const articleBodySchema = z.array(articleBlockSchema).max(1500);
 
@@ -52,6 +56,9 @@ export function articleTextSegments(body: ArticleBlock[]) {
   const segments: InlineText[] = [];
   function collect(block: ArticleBlock) {
     switch (block.type) {
+      case 'callout':
+        block.blocks.forEach(collect);
+        break;
       case 'paragraph':
       case 'heading':
         segments.push(...block.content);
@@ -81,6 +88,7 @@ export function articlePlainText(body: ArticleBlock[]): string[] {
   function text(runs: InlineText[]) { return runs.map((run) => run.text).join('').trim(); }
   return body.flatMap((block): string[] => {
     switch (block.type) {
+      case 'callout': return articlePlainText(block.blocks);
       case 'paragraph':
       case 'heading': return [text(block.content)];
       case 'quote': return [...block.paragraphs.map(text), text(block.attribution)];

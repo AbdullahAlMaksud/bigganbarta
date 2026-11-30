@@ -1,24 +1,13 @@
 import type { Metadata } from 'next';
-import { Hind_Siliguri, Noto_Serif_Bengali } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Header } from '@/components/header';
 import { SmoothScroll } from '@/components/smooth-scroll';
+import { ReaderSettingsProvider } from '@/components/reader-settings-provider';
+import { fontVariables } from '@/lib/fonts';
+import { themeBootstrap } from '@/lib/reader-settings';
 import { isIndexable, siteDescription, siteName, siteUrl, socialImage } from '@/lib/site-config';
 import 'lenis/dist/lenis.css';
 import './globals.css';
-
-const hindSiliguri = Hind_Siliguri({
-  subsets: ['bengali', 'latin'],
-  weight: ['400', '500', '600', '700'],
-  display: 'swap',
-  variable: '--font-bangla',
-});
-const editorial = Noto_Serif_Bengali({
-  subsets: ['bengali', 'latin'],
-  weight: ['500', '600', '700'],
-  display: 'swap',
-  variable: '--font-editorial',
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -33,6 +22,7 @@ export const metadata: Metadata = {
   },
   twitter: { card: 'summary_large_image', title: siteName, description: siteDescription, images: [socialImage] },
   icons: {
+    shortcut: '/favicon.ico',
     icon: [{ url: '/brand/logo-mark.svg', type: 'image/svg+xml' }, { url: '/brand/icon-32.png', sizes: '32x32', type: 'image/png' }],
     apple: [{ url: '/brand/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
@@ -44,14 +34,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="bn" className={hindSiliguri.variable + ' ' + editorial.variable}>
+    <html lang="bn" className={fontVariables} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: themeBootstrap }} /></head>
       <body>
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-5 focus:top-3 focus:z-50 focus:border focus:border-black focus:bg-white focus:p-3">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-5 focus:top-3 focus:z-50 focus:border focus:border-foreground focus:bg-background focus:p-3">
           মূল অংশে যান
         </a>
-        <Header />
-        <SmoothScroll />
-        {children}
+        <ReaderSettingsProvider>
+          <Header />
+          <SmoothScroll />
+          {children}
+        </ReaderSettingsProvider>
       </body>
     </html>
   );

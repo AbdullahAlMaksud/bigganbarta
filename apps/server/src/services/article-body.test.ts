@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { articlePlainText } from '@ai-news/shared';
+import { articlePlainText, articleTextSegments } from '@ai-news/shared';
 import { extractArticleBody } from './article-body.service.js';
 
 const reporting = 'Researchers measured the signal carefully and reported the uncertainty. '.repeat(25);
@@ -72,4 +72,22 @@ test('collects interleaved Quanta sections and pull quotes in source order', () 
   const text = articlePlainText(body).join(' ');
   assert.ok(text.includes('Original quotation.') && text.includes('Scientist'));
   assert.equal(text.includes('Comments') || text.includes('Share'), false);
+});
+
+test('preserves fact boxes as callouts while excluding video carousels and ads', () => {
+  const body = extractArticleBody(`<article><p>${reporting}</p>
+    <div class="boxout fancy-box"><div class="boxout__title">QUICK FACTS</div>
+      <div class="boxout__body"><p><strong>Name:</strong> Ancient sculpture</p><ul><li>Stone</li></ul></div></div>
+    <div data-jwp-carousel><p>Latest Videos From</p><p>Live Science</p><p>Watch full video here:</p></div>
+    <div class="video-player"><p>Sponsored video</p><video></video></div>
+    <div class="ad-container"><p>Advertisement</p></div>
+    <p>Researchers analyzed the video recording of the experiment.</p>
+  </article>`, articleUrl);
+  const callout = body.find((block) => block.type === 'callout');
+  assert.ok(callout?.type === 'callout');
+  assert.deepEqual(callout.blocks.map((block) => block.type), ['paragraph', 'paragraph', 'list']);
+  assert.ok(articleTextSegments([callout]).some((run) => run.text.includes('Ancient sculpture')));
+  const text = articlePlainText(body).join(' ');
+  for (const unwanted of ['Latest Videos', 'Live Science', 'Watch full', 'Sponsored video', 'Advertisement']) assert.equal(text.includes(unwanted), false);
+  assert.ok(text.includes('video recording of the experiment'));
 });

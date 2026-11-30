@@ -12,6 +12,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { CoverGallery } from '@/components/cover-gallery';
 import { ArticleBody } from '@/components/article-body';
 import { JsonLd } from '@/components/json-ld';
+import { ReadingProgress } from '@/components/reading-progress';
 import { siteHref, siteName, socialImage } from '@/lib/site-config';
 
 type Props = { params: Promise<{ id: string }> };
@@ -45,7 +46,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ArticlePage({ params }: Props) {
   const article = await loadArticle((await params).id);
   return (
-    <main id="main" className="mx-auto max-w-[54rem] px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
+    <main id="main" className="article-reader reading-content mx-auto px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
+      <ReadingProgress />
       <JsonLd data={{
         '@context': 'https://schema.org',
         '@graph': [
@@ -91,7 +93,7 @@ export default async function ArticlePage({ params }: Props) {
               ? 'এই প্রতিবেদনটি কৃত্রিম বুদ্ধিমত্তা (AI) দিয়ে বাংলায় অনুবাদ করা হয়েছে। অনুবাদে ভুল বা অর্থগত অসংগতি থাকতে পারে।'
               : 'এই লেখাটি কৃত্রিম বুদ্ধিমত্তা (AI) দিয়ে তৈরি বাংলা সারাংশ।'}
             {article.translatedSource && (
-              <a className="ml-1 text-foreground underline underline-offset-4" href={article.translatedSource.url}>
+              <a className="text-link ml-1 text-foreground" href={article.translatedSource.url}>
                 মূল প্রতিবেদন পড়ুন
               </a>
             )}

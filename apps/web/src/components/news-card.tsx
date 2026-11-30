@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 
 export function NewsCard({ article, featured = false }: { article: ArticlePreview; featured?: boolean }) {
   return (
-    <Card className={cn('group h-full overflow-hidden border-neutral-200 hover:border-foreground', featured && 'md:col-span-2')}>
+    <Card className={cn('group h-full overflow-hidden border-border hover:border-foreground', featured && 'md:col-span-2')}>
       <Link href={'/article/' + article.id} aria-labelledby={'title-' + article.id}
         className={cn('grid h-full', article.coverImages.length > 0
           ? featured ? 'grid-cols-1 sm:grid-cols-[36%_1fr]' : 'grid-cols-[30%_1fr] sm:grid-cols-[32%_1fr]'
@@ -24,14 +24,14 @@ export function NewsCard({ article, featured = false }: { article: ArticlePrevie
             {article.sourceCount > 1 && <span>{banglaNumber.format(article.sourceCount)}টি সংবাদমাধ্যম</span>}
           </div>
           <h2 id={'title-' + article.id}
-            className={cn('font-editorial font-semibold leading-snug tracking-tight group-hover:underline group-hover:underline-offset-4',
+            className={cn('font-editorial font-semibold leading-snug tracking-tight transition-opacity group-hover:opacity-75',
               featured ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-[1.4rem]')}>
             {article.title}
           </h2>
           <p className={cn('mt-3 line-clamp-2 leading-relaxed text-muted-foreground', featured ? 'text-base sm:line-clamp-3' : 'text-sm')}>
             {article.excerpt}
           </p>
-          <span className="mt-auto pt-5 text-sm underline underline-offset-4">সম্পূর্ণ পড়ুন</span>
+          <span className="mt-auto pt-5 text-sm opacity-70 transition-opacity group-hover:opacity-100">সম্পূর্ণ পড়ুন</span>
         </div>
       </Link>
     </Card>

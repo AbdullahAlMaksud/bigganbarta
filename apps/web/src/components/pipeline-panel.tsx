@@ -95,7 +95,7 @@ export function PipelinePanel() {
     : Math.max(0, activeStep) * 15;
 
   return (
-    <Card id="collect-news" className="mb-8 scroll-mt-24">
+    <Card className="border-0">
       <CardContent className="p-5 sm:p-6">
         <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
           <div>
@@ -170,13 +170,13 @@ export function PipelinePanel() {
             )}
             {articles.length > 0 && (
               <details className="mt-4 text-sm">
-                <summary className="w-fit cursor-pointer underline underline-offset-4">
+                <summary className="text-link w-fit cursor-pointer">
                   এই রানের {banglaNumber.format(articles.length)}টি পোস্ট
                 </summary>
                 <ul className="mt-3 space-y-2 text-base">
                   {articles.map((article) => (
                     <li key={article.id}>
-                      <Link className="underline underline-offset-4" href={'/article/' + article.id}>{article.title}</Link>
+                      <Link className="text-link" href={'/article/' + article.id}>{article.title}</Link>
                     </li>
                   ))}
                 </ul>

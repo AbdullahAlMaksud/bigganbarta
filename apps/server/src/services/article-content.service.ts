@@ -3,10 +3,11 @@ import { fetchPublicPage } from './feed-http.js';
 import { coverImageSchema } from '@ai-news/shared';
 import type { CoverImage } from '@ai-news/shared';
 import { extractArticleBody } from './article-body.service.js';
+import { removeArticleJunk } from './article-cleanup.service.js';
 
 export function extractArticleImages(html: string, articleUrl: string) {
   const document = load(html);
-  document('.content-widget, .recurrent-author-widgets, .related-posts, .related-articles, .newsletter').remove();
+  removeArticleJunk(document);
   const images: CoverImage[] = [];
   function add(value: unknown, alt = '', credit = '') {
     if (images.length >= 6) return;
@@ -79,7 +80,8 @@ export function extractArticleParagraphs(html: string) {
     inspect(value);
   });
 
-  document('script, style, nav, aside, footer, form, figure, [hidden], .advertisement, .related-posts, .related-articles, .newsletter').remove();
+  removeArticleJunk(document);
+  document('script, style, nav, aside, footer, form, figure, [hidden]').remove();
   let paragraphs: string[] = [];
   for (const selector of ['[itemprop="articleBody"]', '.article-body', '.article__body', '.article-content', '.entry-content', 'article', 'main']) {
     const root = document(selector).first();

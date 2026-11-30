@@ -1,6 +1,6 @@
 import type { Types } from 'mongoose';
 import type { OriginalSource, CoverImage, ArticleBlock } from '@ai-news/shared';
-import { approvedNewsSource, newsSources } from '@ai-news/shared';
+import { approvedNewsSource, newsSources, articleContentVersion } from '@ai-news/shared';
 import type { PipelineProgress, PipelineResult, PipelineMode } from '@ai-news/shared';
 import type { AppEnv } from '../config/env.js';
 import { AppError } from '../middleware/error.middleware.js';
@@ -129,7 +129,7 @@ function rankGroups(groups: Evidence[][], storedUrls: Map<string, number>, topLi
     const originalSources = [...sources.values()].sort((a, b) => a.name.localeCompare(b.name) || a.url.localeCompare(b.url));
     const sourceCount = new Set(originalSources.map(({ url }) => approvedNewsSource(url)?.domain).filter(Boolean)).size;
     if (new Set(fresh.map(({ url }) => approvedNewsSource(url)?.domain).filter(Boolean)).size < 2) return [];
-    if (stored?.translationVersion === 2 && stored.body?.length && approvedNewsSource(stored.translatedSource?.url ?? '') && originalSources.length === stored.originalSources.length) return [];
+    if (stored?.translationVersion === articleContentVersion && stored.body?.length && approvedNewsSource(stored.translatedSource?.url ?? '') && originalSources.length === stored.originalSources.length) return [];
     const publishedDate = new Date(Math.max(stored?.publishedDate.getTime() ?? 0, ...fresh.map((item) => item.publishedDate.getTime())));
     return [{ fresh, stored, originalSources, sourceCount, publishedDate }];
   }).sort((a, b) =>
@@ -225,7 +225,7 @@ export function createNewsPipeline(env: AppEnv) {
 
     await report({ stage: 'translating', total: ranked.length });
     for (const { fresh, stored, originalSources, sourceCount, publishedDate } of ranked) {
-        if (mode === 'latest' && stored?.translationVersion === 2 && stored.body?.length) {
+        if (mode === 'latest' && stored?.translationVersion === articleContentVersion && stored.body?.length) {
           await ArticleModel.updateOne({ _id: stored._id }, { $set: { selectionMode: 'latest' } });
           result.articleIds.push(stored._id.toString());
           result.unchangedArticles++;
@@ -237,8 +237,8 @@ export function createNewsPipeline(env: AppEnv) {
         }
         const representative = [...fresh].sort((a, b) => b.snippet.length - a.snippet.length)[0]!;
         try {
-          let translated: { title?: string; translation: string[]; body: ArticleBlock[]; translationVersion: number; translatedSource?: OriginalSource; coverImages?: CoverImage[] } | undefined = stored?.translationVersion === 2 && stored.body?.length && approvedNewsSource(stored.translatedSource?.url ?? '') ? {
-            translation: stored.translation ?? [], body: stored.body, translationVersion: 2,
+          let translated: { title?: string; translation: string[]; body: ArticleBlock[]; translationVersion: number; translatedSource?: OriginalSource; coverImages?: CoverImage[] } | undefined = stored?.translationVersion === articleContentVersion && stored.body?.length && approvedNewsSource(stored.translatedSource?.url ?? '') ? {
+            translation: stored.translation ?? [], body: stored.body, translationVersion: articleContentVersion,
             translatedSource: stored.translatedSource, coverImages: stored.coverImages,
           } : undefined;
           if (!translated) {

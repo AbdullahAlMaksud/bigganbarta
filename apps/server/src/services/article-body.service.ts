@@ -3,11 +3,13 @@ import type { Cheerio } from 'cheerio';
 import type { AnyNode, Element } from 'domhandler';
 import { articleBodySchema, articlePlainText, coverImageSchema, webUrlSchema } from '@ai-news/shared';
 import type { ArticleBlock, ArticleList, InlineText } from '@ai-news/shared';
+import { articleCalloutSelector, removeArticleJunk } from './article-cleanup.service.js';
 
 export function extractArticleBody(html: string, articleUrl: string): ArticleBlock[] {
   const document = load(html);
-  document('script, style, nav, form, [hidden], .advertisement, .ads, .ad-unit, .related-posts, .related-articles, .related-list, .newsletter, .social-share, .content-widget, .recurrent-author-widgets, #utility-bar, #articleTag, .slice-container-newsletterForm, .card-block-container, .author-card, .d-print-block').remove();
-  document('aside').filter((_, element) => document(element).find('.post__aside__pullquote, blockquote').length === 0).remove();
+  removeArticleJunk(document);
+  document('script, style, nav, form, [hidden]').remove();
+  document('aside').filter((_, element) => !document(element).is(articleCalloutSelector) && document(element).find('.post__aside__pullquote, blockquote, ' + articleCalloutSelector).length === 0).remove();
   document('footer').filter((_, element) => document(element).closest('blockquote').length === 0).remove();
   let root: Cheerio<AnyNode> = document('article').first();
   for (const selector of ['[itemprop="articleBody"]', '.article-body', '.article__body', '.article-content', '.entry-content', '.article-main', 'article', 'main']) {
@@ -51,7 +53,7 @@ export function extractArticleBody(html: string, articleUrl: string): ArticleBlo
   }
 
   const blocks: ArticleBlock[] = [];
-  function walk(nodes: AnyNode[]) {
+  function walk(nodes: AnyNode[], insideCallout = false) {
     for (const node of nodes) {
       if (node.type !== 'tag') {
         if (node.type === 'text' && node.data.trim()) blocks.push({ type: 'paragraph', content: inline([node]) });
@@ -59,6 +61,13 @@ export function extractArticleBody(html: string, articleUrl: string): ArticleBlo
       }
       const element = document(node);
       const content = () => inline(node.children);
+      if (!insideCallout && element.is(articleCalloutSelector)) {
+        const start = blocks.length;
+        walk(node.children, true);
+        const children = blocks.splice(start).filter((block): block is Exclude<ArticleBlock, { type: 'callout' }> => block.type !== 'callout');
+        if (children.length > 0) blocks.push({ type: 'callout', blocks: children });
+        continue;
+      }
       switch (node.name) {
         case 'h1': break;
         case 'h2': case 'h3': case 'h4': case 'h5': case 'h6':
@@ -68,7 +77,7 @@ export function extractArticleBody(html: string, articleUrl: string): ArticleBlo
           if (element.text().trim()) blocks.push({ type: 'paragraph', content: content() });
           break;
         case 'aside':
-          walk(node.children);
+          walk(node.children, insideCallout);
           break;
         case 'blockquote': {
           const paragraphs = element.find('p').filter((_, child) => document(child).closest('cite, footer').length === 0)
@@ -111,7 +120,7 @@ export function extractArticleBody(html: string, articleUrl: string): ArticleBlo
               attribution: inline(element.find('cite').first().contents().toArray()),
             });
           } else {
-            walk(node.children);
+            walk(node.children, insideCallout);
           }
       }
     }

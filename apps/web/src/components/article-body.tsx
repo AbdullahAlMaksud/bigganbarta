@@ -23,6 +23,8 @@ function InlineContent({ content }: { content: InlineText[] }) {
 
 function BodyBlock({ block }: { block: ArticleBlock }) {
   switch (block.type) {
+    case 'callout':
+      return <aside className="article-callout" role="note" aria-label="বিশেষ তথ্য">{block.blocks.map((child, index) => <BodyBlock key={index} block={child} />)}</aside>;
     case 'heading': {
       const Heading = ('h' + block.level) as 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
       return <Heading><InlineContent content={block.content} /></Heading>;
@@ -81,7 +83,7 @@ function BodyBlock({ block }: { block: ArticleBlock }) {
 
 export function ArticleBody({ body, fallback }: { body: ArticleBlock[]; fallback: string[] }) {
   return (
-    <div className="article-body py-10">
+    <div className="article-body py-10" data-reading-body>
       {body.length > 0
         ? body.map((block, index) => <BodyBlock key={index} block={block} />)
         : fallback.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
