@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { newsQuerySchema } from '@ai-news/shared';
-import { NewsCard } from '@/components/news-card';
+import { NewsFeed } from '@/components/news-feed';
 import { Button } from '@/components/ui/button';
 import { fetchNews } from '@/lib/api-client';
 import { banglaNumber, newsHref } from '@/lib/news-format';
@@ -40,15 +40,15 @@ export default async function Home({ searchParams }: Props) {
           { '@type': 'WebSite', '@id': siteHref('/#website'), name: siteName, url: siteHref('/'), description: siteDescription, inLanguage: 'bn-BD', publisher: { '@id': siteHref('/#organization') } },
         ],
       }} />
-      <section aria-labelledby="latest-news" className="site-container py-5 sm:py-8">
-        <h1 id="latest-news" className="sr-only">বিজ্ঞানের সর্বশেষ খবর</h1>
+      <section aria-labelledby="latest-news" className="site-container grid gap-5 py-5 sm:py-8 lg:grid-cols-[7rem_1fr] lg:gap-8">
+        <div className="lg:border-r lg:pr-6">
+          <h1 id="latest-news" className="font-editorial text-3xl font-semibold lg:sticky lg:top-24 lg:[writing-mode:vertical-rl]">সর্বশেষ</h1>
+        </div>
         <div className="min-w-0">
           {articles.length === 0 ? (
             <p className="border px-6 py-12 text-center text-muted-foreground">এখনো কোনো খবর নেই। উপরের বাটন দিয়ে শুরু করুন।</p>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
-              {articles.map((article, index) => <NewsCard key={article.id} article={article} featured={index === 0} />)}
-            </div>
+            <NewsFeed articles={articles} />
           )}
           {(page > 1 || hasMore) && (
             <nav aria-label="খবরের পাতা" className="mt-8 flex items-center justify-center gap-4">

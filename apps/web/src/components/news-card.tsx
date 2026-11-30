@@ -5,12 +5,12 @@ import { Card } from '@/components/ui/card';
 import { CoverGallery } from '@/components/cover-gallery';
 import { cn } from '@/lib/utils';
 
-export function NewsCard({ article, featured = false }: { article: ArticlePreview; featured?: boolean }) {
+export function NewsCard({ article, featured = false, list = false }: { article: ArticlePreview; featured?: boolean; list?: boolean }) {
   return (
-    <Card className={cn('group h-full overflow-hidden border-border hover:border-foreground', featured && 'md:col-span-2')}>
+    <Card className="group h-full overflow-hidden border-border hover:border-foreground" data-featured={featured || undefined}>
       <Link href={'/article/' + article.id} aria-labelledby={'title-' + article.id}
         className={cn('grid h-full', article.coverImages.length > 0
-          ? featured ? 'grid-cols-1 sm:grid-cols-[36%_1fr]' : 'grid-cols-[30%_1fr] sm:grid-cols-[32%_1fr]'
+          ? featured ? 'grid-cols-1 sm:grid-cols-[36%_1fr]' : list ? 'grid-cols-[28%_1fr] sm:grid-cols-[10rem_1fr]' : 'grid-cols-[30%_1fr] sm:grid-cols-[32%_1fr]'
           : 'grid-cols-1')}>
         {article.coverImages.length > 0 && (
           <div className={cn('min-h-44 overflow-hidden bg-muted',
@@ -19,7 +19,7 @@ export function NewsCard({ article, featured = false }: { article: ArticlePrevie
           </div>
         )}
         <div className={cn('flex flex-col p-5', featured ? 'sm:p-8' : 'sm:p-5')}>
-          <div className="mb-3 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.12em] text-muted-foreground">
+          <div className="mb-3 flex flex-wrap gap-x-3 gap-y-1 text-sm leading-relaxed text-muted-foreground">
             <time dateTime={article.publishedDate}>{formatNewsDate(article.publishedDate)}</time>
             {article.sourceCount > 1 && <span>{banglaNumber.format(article.sourceCount)}টি সংবাদমাধ্যম</span>}
           </div>
