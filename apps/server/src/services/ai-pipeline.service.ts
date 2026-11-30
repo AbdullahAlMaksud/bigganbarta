@@ -1,0 +1,308 @@
+import type { Types } from 'mongoose';
+import type { OriginalSource, CoverImage, ArticleBlock } from '@ai-news/shared';
+import { approvedNewsSource, newsSources } from '@ai-news/shared';
+import type { PipelineProgress, PipelineResult, PipelineMode } from '@ai-news/shared';
+import type { AppEnv } from '../config/env.js';
+import { AppError } from '../middleware/error.middleware.js';
+import { ArticleModel } from '../models/article.model.js';
+import { createGemini } from './gemini.service.js';
+import type { GroupingEvidence } from './gemini.service.js';
+import { createPipelineRunner } from './pipeline-job.service.js';
+import { scrapeRecentArticles } from './scraper.service.js';
+import type { ScrapedArticle } from './scraper.service.js';
+import { readArticlePage } from './article-content.service.js';
+
+type StoredStory = {
+  _id: Types.ObjectId;
+  evidenceTitle: string;
+  evidenceSnippet: string;
+  originalSources: OriginalSource[];
+  publishedDate: Date;
+  translation?: string[];
+  translatedSource?: OriginalSource;
+  title?: string;
+  coverImages?: CoverImage[];
+  body?: ArticleBlock[];
+  translationVersion?: number;
+};
+
+type Evidence = (ScrapedArticle & { kind: 'fresh' }) | (StoredStory & { kind: 'stored' });
+type SelectedStory = {
+  fresh: ScrapedArticle[];
+  stored: StoredStory | undefined;
+  originalSources: OriginalSource[];
+  sourceCount: number;
+  publishedDate: Date;
+};
+type Gemini = ReturnType<typeof createGemini>;
+const RECONCILE_WINDOW = 3 * 24 * 60 * 60 * 1000;
+const MAX_GROUPING_INPUTS = 240;
+
+function groupingEvidence(item: Evidence): GroupingEvidence {
+  return {
+    title: item.kind === 'fresh' ? item.title : item.evidenceTitle,
+    snippet: item.kind === 'fresh' ? item.snippet : item.evidenceSnippet,
+    date: item.publishedDate.toISOString(),
+  };
+}
+
+function batches<T>(items: T[], size: number) {
+  const result: T[][] = [];
+  for (let offset = 0; offset < items.length; offset += size) {
+    result.push(items.slice(offset, offset + size));
+  }
+  return result;
+}
+
+async function clusterEvidence(evidence: Evidence[], gemini: Gemini, signal: AbortSignal) {
+  const parents = evidence.map((_, index) => index);
+  function root(index: number) {
+    let parent = parents[index] ?? index;
+    while (parent !== index) {
+      index = parent;
+      parent = parents[index] ?? index;
+    }
+    return index;
+  }
+
+  async function mergeGroups(indices: number[]) {
+    const groups = await gemini.group(indices.map((index) => groupingEvidence(evidence[index]!)), signal);
+    for (const [first, ...rest] of groups) {
+      if (first === undefined) continue;
+      const target = root(indices[first]!);
+      for (const member of rest) parents[root(indices[member]!)] = target;
+    }
+  }
+
+  const storedUrls = new Map<string, number>();
+  for (const [index, item] of evidence.entries()) {
+    if (item.kind === 'stored') {
+      for (const source of item.originalSources) storedUrls.set(source.url, index);
+    }
+  }
+  for (const [index, item] of evidence.entries()) {
+    if (item.kind === 'fresh') {
+      const stored = storedUrls.get(item.url);
+      if (stored !== undefined) parents[index] = stored;
+    }
+  }
+
+  const indices = evidence.map((_, index) => index);
+  if (indices.length <= MAX_GROUPING_INPUTS) {
+    await mergeGroups(indices);
+  } else {
+    const size = MAX_GROUPING_INPUTS / 2;
+    for (const batch of batches(indices, size)) await mergeGroups(batch);
+    const representatives = [...new Set(indices.map(root))];
+    const blocks = batches(representatives, size);
+    for (const [index, block] of blocks.entries()) {
+      for (const other of blocks.slice(index + 1)) {
+        await mergeGroups([...block, ...other]);
+      }
+    }
+  }
+
+  const groups = new Map<number, Evidence[]>();
+  for (const [index, item] of evidence.entries()) {
+    const key = root(index);
+    const group = groups.get(key) ?? [];
+    group.push(item);
+    groups.set(key, group);
+  }
+  return { groups: [...groups.values()], storedUrls };
+}
+
+function rankGroups(groups: Evidence[][], storedUrls: Map<string, number>, topLimit: number): SelectedStory[] {
+  return groups.flatMap((group) => {
+    const fresh = group.filter((item) => item.kind === 'fresh');
+    if (fresh.length === 0) return [];
+    const stored = group.filter((item) => item.kind === 'stored').sort((a, b) =>
+      a.publishedDate.getTime() - b.publishedDate.getTime() ||
+      a._id.toString().localeCompare(b._id.toString()),
+    )[0];
+
+    // Existing articles keep their public IDs and their previously published links.
+    const sources = new Map(stored?.originalSources.filter((source) => approvedNewsSource(source.url)).map((source) => [source.url, source]));
+    for (const item of fresh) {
+      if (!storedUrls.has(item.url)) sources.set(item.url, { name: item.name, url: item.url });
+    }
+    const originalSources = [...sources.values()].sort((a, b) => a.name.localeCompare(b.name) || a.url.localeCompare(b.url));
+    const sourceCount = new Set(originalSources.map(({ url }) => approvedNewsSource(url)?.domain).filter(Boolean)).size;
+    if (new Set(fresh.map(({ url }) => approvedNewsSource(url)?.domain).filter(Boolean)).size < 2) return [];
+    if (stored?.translationVersion === 2 && stored.body?.length && approvedNewsSource(stored.translatedSource?.url ?? '') && originalSources.length === stored.originalSources.length) return [];
+    const publishedDate = new Date(Math.max(stored?.publishedDate.getTime() ?? 0, ...fresh.map((item) => item.publishedDate.getTime())));
+    return [{ fresh, stored, originalSources, sourceCount, publishedDate }];
+  }).sort((a, b) =>
+    b.sourceCount - a.sourceCount ||
+    b.publishedDate.getTime() - a.publishedDate.getTime() ||
+    a.fresh[0]!.url.localeCompare(b.fresh[0]!.url),
+  ).slice(0, Math.min(topLimit, 4));
+}
+
+export function createNewsPipeline(env: AppEnv) {
+  const gemini = createGemini(env);
+
+  async function latestCandidates(articles: ScrapedArticle[]) {
+    const latest = newsSources.flatMap((source) => {
+      const article = articles.filter(({ url }) => approvedNewsSource(url)?.domain === source.domain)
+        .sort((a, b) => b.publishedDate.getTime() - a.publishedDate.getTime() || a.url.localeCompare(b.url))[0];
+      return article ? [article] : [];
+    });
+    const stored = await ArticleModel.find({
+      'translatedSource.url': { $in: latest.map(({ url }) => url) },
+    }).select('_id title originalSources publishedDate evidenceTitle evidenceSnippet translation translatedSource coverImages body translationVersion').lean<StoredStory[]>();
+    return latest.map((article) => {
+      const existing = stored.find(({ translatedSource }) => translatedSource?.url === article.url);
+      const originalSources = existing?.originalSources.filter(({ url }) => approvedNewsSource(url)) ??
+        [{ name: article.name, url: article.url }];
+      return {
+        fresh: [article], stored: existing, originalSources,
+        sourceCount: new Set(originalSources.map(({ url }) => approvedNewsSource(url)?.domain)).size,
+        publishedDate: article.publishedDate,
+      };
+    });
+  }
+
+  async function execute(signal: AbortSignal, report: (progress: PipelineProgress) => Promise<void>, mode: PipelineMode) {
+    const now = new Date();
+    const scrape = await scrapeRecentArticles(now, signal, mode === 'latest');
+    const result: PipelineResult = {
+      scrapedArticles: scrape.articles.length,
+      activeSources: scrape.activeSources,
+      failedSources: scrape.failedSources,
+      selectedStories: 0,
+      savedArticles: 0,
+      insertedArticles: 0,
+      updatedArticles: 0,
+      unchangedArticles: 0,
+      failedStories: 0,
+      excludedArticles: 0,
+      articleIds: [],
+      unavailableSources: [],
+    };
+
+    if (scrape.articles.length === 0) {
+      result.unavailableSources = newsSources.map(({ name }) => name);
+      return result;
+    }
+
+    let ranked: SelectedStory[];
+    await report({ stage: 'filtering' });
+    const scienceArticles: ScrapedArticle[] = [];
+    for (const batch of batches(scrape.articles, 100)) {
+      const ids = await gemini.selectScience(batch.map((item) => ({
+        title: item.title, snippet: item.snippet, date: item.publishedDate.toISOString(),
+      })), signal);
+      scienceArticles.push(...ids.map((id) => batch[id]!));
+    }
+    result.excludedArticles = scrape.articles.length - scienceArticles.length;
+    if (scienceArticles.length === 0) {
+      result.unavailableSources = newsSources.map(({ name }) => name);
+      return result;
+    }
+
+    if (mode === 'latest') {
+      ranked = await latestCandidates(scienceArticles);
+      result.unavailableSources = newsSources.filter((source) => !ranked.some(({ fresh }) =>
+        approvedNewsSource(fresh[0]!.url)?.domain === source.domain,
+      )).map(({ name }) => name);
+    } else {
+    await report({ stage: 'grouping' });
+    const existing = await ArticleModel.find({
+      $or: [
+        { category: 'science', publishedDate: { $gte: new Date(now.getTime() - RECONCILE_WINDOW) } },
+        { 'originalSources.url': { $in: scienceArticles.map(({ url }) => url) } },
+      ],
+    }).select('_id originalSources publishedDate evidenceTitle evidenceSnippet translation translatedSource coverImages body translationVersion').lean<StoredStory[]>();
+    const evidence: Evidence[] = [
+      ...existing.map((item) => ({ ...item, kind: 'stored' as const })),
+      ...scienceArticles.map((item) => ({ ...item, kind: 'fresh' as const })),
+    ];
+    const { groups, storedUrls } = await clusterEvidence(evidence, gemini, signal);
+    ranked = rankGroups(groups, storedUrls, env.PIPELINE_TOP_LIMIT);
+    }
+    result.selectedStories = ranked.length;
+
+    await report({ stage: 'translating', total: ranked.length });
+    for (const { fresh, stored, originalSources, sourceCount, publishedDate } of ranked) {
+        if (mode === 'latest' && stored?.translationVersion === 2 && stored.body?.length) {
+          await ArticleModel.updateOne({ _id: stored._id }, { $set: { selectionMode: 'latest' } });
+          result.articleIds.push(stored._id.toString());
+          result.unchangedArticles++;
+          await report({
+            processed: result.articleIds.length + result.failedStories,
+            saved: result.articleIds.length, articleIds: [...result.articleIds],
+          });
+          continue;
+        }
+        const representative = [...fresh].sort((a, b) => b.snippet.length - a.snippet.length)[0]!;
+        try {
+          let translated: { title?: string; translation: string[]; body: ArticleBlock[]; translationVersion: number; translatedSource?: OriginalSource; coverImages?: CoverImage[] } | undefined = stored?.translationVersion === 2 && stored.body?.length && approvedNewsSource(stored.translatedSource?.url ?? '') ? {
+            translation: stored.translation ?? [], body: stored.body, translationVersion: 2,
+            translatedSource: stored.translatedSource, coverImages: stored.coverImages,
+          } : undefined;
+          if (!translated) {
+            for (const candidate of [representative, ...fresh.filter((item) => item !== representative)]) {
+              try {
+                const { body, coverImages } = await readArticlePage(candidate.url, signal);
+                translated = {
+                  ...await gemini.translateArticle(candidate.title, body, signal),
+                  coverImages,
+                  translatedSource: { name: candidate.name, url: candidate.url },
+                };
+                break;
+              } catch {
+                signal.throwIfAborted();
+              }
+            }
+          }
+          if (!translated) throw new Error('Could not extract and translate a complete source article');
+          signal.throwIfAborted();
+
+          const update = {
+            ...translated,
+            summary: translated.translation.slice(0, 3),
+            category: 'science' as const,
+            selectionMode: mode,
+            originalSources,
+            sourceCount,
+            publishedDate,
+            evidenceTitle: representative.title,
+            evidenceSnippet: representative.snippet,
+          };
+          if (stored) {
+            await ArticleModel.updateOne({ _id: stored._id }, { $set: update }, { runValidators: true });
+            result.articleIds.push(stored._id.toString());
+            result.updatedArticles++;
+          } else {
+            const created = await ArticleModel.create(update);
+            result.articleIds.push(created._id.toString());
+            result.insertedArticles++;
+          }
+          result.savedArticles++;
+        } catch (error) {
+          signal.throwIfAborted();
+          console.error('Could not publish a selected story', {
+            errorType: error instanceof Error ? error.name : 'Unknown',
+          });
+          result.failedStories++;
+          if (mode === 'latest') result.unavailableSources.push(representative.name);
+        }
+      await report({
+        processed: result.articleIds.length + result.failedStories,
+        saved: result.articleIds.length,
+        articleIds: [...result.articleIds],
+      });
+      signal.throwIfAborted();
+    }
+
+    if (result.failedStories === result.selectedStories && result.selectedStories > 0) {
+      throw new AppError(502, 'NO_STORIES_PUBLISHED', 'বাছাই করা প্রতিবেদনগুলোর পূর্ণ লেখা সংগ্রহ বা অনুবাদ করা যায়নি।');
+    }
+    return result;
+  }
+
+  return createPipelineRunner(env, execute);
+}
+
+export type NewsPipeline = ReturnType<typeof createNewsPipeline>;

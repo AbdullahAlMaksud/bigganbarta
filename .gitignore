@@ -1,0 +1,16 @@
+node_modules/
+.turbo/
+.next/
+dist/
+coverage/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+.env*
+!.env.example
+.pnpm-store/
+pnpm-debug.log*
+.codex-temp/
+.codex/
+
+.vercel

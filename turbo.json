@@ -1,0 +1,20 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
+      "env": ["NEWS_API_URL"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"],
+      "outputs": []
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["NEWS_API_URL", "PORT", "HOST", "MONGODB_URI", "GEMINI_API_KEY", "GEMINI_MODEL", "API_SECRET", "CORS_ORIGINS", "PIPELINE_CRON", "PIPELINE_TIMEZONE", "PIPELINE_TOP_LIMIT", "PIPELINE_LEASE_SECONDS", "PIPELINE_MAX_SECONDS", "PIPELINE_COOLDOWN_SECONDS", "AI_REQUEST_INTERVAL_MS"]
+    }
+  }
+}

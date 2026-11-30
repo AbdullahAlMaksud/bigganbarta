@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "buildCommand": "cd ../.. && pnpm exec turbo run build --filter=@ai-news/web",
+  "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
+  "regions": ["sin1"],
+  "fluid": true
+}

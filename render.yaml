@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: bigganbarta-server
+    runtime: node
+    plan: free
+    buildCommand: corepack pnpm install --frozen-lockfile --prod=false && corepack pnpm exec turbo run build --filter=@ai-news/server
+    startCommand: corepack pnpm --filter @ai-news/server start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+      - key: MONGODB_URI
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: API_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
+      - key: PIPELINE_CRON
+        value: "0 7 * * *"
+      - key: PIPELINE_TIMEZONE
+        value: Asia/Dhaka

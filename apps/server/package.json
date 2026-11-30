@@ -1,0 +1,34 @@
+{
+  "name": "@ai-news/server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "node --env-file-if-exists=.env --watch --import tsx src/index.ts",
+    "start": "node --env-file-if-exists=.env dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test src/services/article-body.test.ts",
+    "seed": "node --env-file-if-exists=.env --import tsx src/seed.ts",
+    "mcp:check": "node scripts/check-mcp.mjs",
+    "pipeline:run": "node --env-file-if-exists=.env scripts/run-pipeline.mjs"
+  },
+  "dependencies": {
+    "@ai-news/shared": "workspace:*",
+    "@google/genai": "^1.30.0",
+    "@hono/node-server": "^2.1.11",
+    "@modelcontextprotocol/sdk": "^1.26.0",
+    "cheerio": "^1.1.2",
+    "domhandler": "5.0.3",
+    "hono": "^4.11.0",
+    "ipaddr.js": "^2.2.0",
+    "mongoose": "^9.0.0",
+    "node-cron": "^4.2.1",
+    "rss-parser": "^3.13.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.20.0"
+  }
+}
