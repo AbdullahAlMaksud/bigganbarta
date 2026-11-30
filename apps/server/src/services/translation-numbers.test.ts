@@ -19,3 +19,9 @@ test('retains repeated occurrences and leaves text without numerals unrestricted
   assert.doesNotThrow(() => assertTranslationNumbers('2008 and 2008', '২০০৮ এবং ২০০৮'));
   assert.doesNotThrow(() => assertTranslationNumbers('two samples', 'দুটি নমুনা'));
 });
+
+test('allows natural Bangla reordering across adjacent markup segments', () => {
+  const source = ['The genus was formalized ', 'in 1967.'];
+  const translated = ['১৯৬৭ সালে এই ', 'গোত্রের আনুষ্ঠানিক স্বীকৃতি মেলে।'];
+  assert.doesNotThrow(() => assertTranslationNumbers(source.join(' '), translated.join(' ')));
+});
