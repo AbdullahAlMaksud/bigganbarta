@@ -101,3 +101,5 @@ pnpm.cmd build
 ```
 
 The reader fetches news at runtime. Supplied fonts are bundled through `next/font/local`. Next.js downloads the optional Hind Siliguri and Noto Serif Bengali fonts during the build and self-hosts them with the application. [Next.js fonts](https://nextjs.org/docs/app/getting-started/fonts)
+
+Generated headlines contain 10–20 words, preferably 10–12, and lead with the main finding in direct, neutral Bangla. Structured AI output is validated against this limit before saving. The navigation uses subtle borders without a divider beside the logo. Scrollbars have black square thumbs in Chromium; Firefox uses its native shape with the same colors. The favicon and PNG tab icon use Next.js App Router metadata file conventions, including a versioned icon URL to refresh stale browser caches.

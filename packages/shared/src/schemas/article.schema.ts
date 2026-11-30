@@ -24,6 +24,12 @@ export const banglaStorySchema = z.strictObject({
   category: categorySchema,
 });
 
+// Apply the editorial limit to new headlines without breaking historical readers.
+export const newsHeadlineSchema = banglaStorySchema.shape.title.refine((title) => {
+  const words = title.split(/\s+/u).length;
+  return words >= 10 && words <= 20;
+}, 'Headline must contain 10–20 words');
+
 export const articlePreviewSchema = z.object({
   id: articleIdSchema,
   title: banglaStorySchema.shape.title,

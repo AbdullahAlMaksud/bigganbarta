@@ -22,8 +22,8 @@ export const metadata: Metadata = {
   },
   twitter: { card: 'summary_large_image', title: siteName, description: siteDescription, images: [socialImage] },
   icons: {
-    shortcut: '/favicon.ico',
-    icon: [{ url: '/brand/logo-mark.svg', type: 'image/svg+xml' }, { url: '/brand/icon-32.png', sizes: '32x32', type: 'image/png' }],
+    shortcut: '/favicon.ico?v=2',
+    icon: [{ url: '/icon.png?v=2', sizes: '512x512', type: 'image/png' }],
     apple: [{ url: '/brand/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   robots: {

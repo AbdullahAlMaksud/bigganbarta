@@ -9,7 +9,7 @@ export function SourcesDropdown() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" aria-label="সংবাদমাধ্যম" className="h-16 w-10 border-r border-foreground px-0 md:w-auto md:px-4">
+        <Button variant="ghost" aria-label="সংবাদমাধ্যম" className="h-16 w-10 border-r border-border px-0 md:w-auto md:px-4">
           <Newspaper className="!size-5 md:hidden" aria-hidden="true" /><span className="hidden text-base md:inline">সংবাদমাধ্যম</span><ChevronDown className="hidden md:block" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>

@@ -13,7 +13,7 @@ export function ReaderSettingsDialog() {
   const { settings, update, reset } = useReaderSettings();
   return (
     <Dialog>
-      <DialogTrigger asChild><Button variant="ghost" aria-label="পড়ার সেটিংস" className="h-16 w-10 border-r border-foreground px-0 sm:w-14"><Settings2 className="!size-5" aria-hidden="true" /></Button></DialogTrigger>
+      <DialogTrigger asChild><Button variant="ghost" aria-label="পড়ার সেটিংস" className="h-16 w-10 border-r border-border px-0 sm:w-14"><Settings2 className="!size-5" aria-hidden="true" /></Button></DialogTrigger>
       <DialogContent className="max-h-[85dvh] overflow-y-auto border-foreground sm:max-w-xl" data-lenis-prevent>
         <DialogHeader>
           <DialogTitle className="text-2xl">পড়ার সেটিংস</DialogTitle>
