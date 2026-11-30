@@ -5,6 +5,7 @@ import { LayoutGrid, List } from 'lucide-react';
 import type { ArticlePreview } from '@ai-news/shared';
 import { NewsCard } from '@/components/news-card';
 import { Button } from '@/components/ui/button';
+import { siteIntro } from '@/lib/site-config';
 
 type View = 'grid' | 'list';
 const storageKey = 'bigganbarta-news-view';
@@ -21,9 +22,12 @@ export function NewsFeed({ articles }: { articles: ArticlePreview[] }) {
   const [featured, ...rest] = articles;
   return (
     <div className="space-y-4" data-news-view={view}>
-      <div role="group" aria-label="খবর দেখার ধরন" className="flex justify-end gap-2">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+        <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">{siteIntro}</p>
+        <div role="group" aria-label="খবর দেখার ধরন" className="flex shrink-0 justify-end gap-2">
         <Button variant={view === 'grid' ? 'default' : 'outline'} aria-pressed={view === 'grid'} onClick={() => changeView('grid')} className="h-10 text-base"><LayoutGrid aria-hidden="true" />গ্রিড</Button>
         <Button variant={view === 'list' ? 'default' : 'outline'} aria-pressed={view === 'list'} onClick={() => changeView('list')} className="h-10 text-base"><List aria-hidden="true" />লিস্ট</Button>
+        </div>
       </div>
       {featured && <NewsCard article={featured} featured />}
       <div className={view === 'grid' ? 'grid gap-4 md:grid-cols-2' : 'grid gap-3'} data-news-cards>

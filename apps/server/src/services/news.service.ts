@@ -10,6 +10,7 @@ type NewsRow = {
   category: string;
   sourceCount: number;
   publishedDate: Date;
+  updatedAt?: Date;
   originalSources: OriginalSource[];
   translation?: string[];
   translatedSource?: OriginalSource | null;
@@ -34,6 +35,7 @@ function toPreview(article: NewsRow) {
     category: article.category,
     sourceCount: article.sourceCount,
     publishedDate: article.publishedDate.toISOString(),
+    modifiedDate: article.updatedAt?.toISOString(),
     coverImages: article.coverImages ?? [],
   });
 }
@@ -65,7 +67,7 @@ async function rankedRows({ category, limit, page }: NewsQuery) {
     { $sort: { current: -1, sourceCount: -1, publishedDate: -1, _id: -1 } },
     { $skip: (page - 1) * limit },
     { $limit: limit + 1 },
-    { $project: { title: 1, summary: 1, category: 1, sourceCount: 1, publishedDate: 1, originalSources: 1, translation: 1, translatedSource: 1, coverImages: 1, body: 1 } },
+    { $project: { title: 1, summary: 1, category: 1, sourceCount: 1, publishedDate: 1, updatedAt: 1, originalSources: 1, translation: 1, translatedSource: 1, coverImages: 1, body: 1 } },
   ]);
 }
 

@@ -14,6 +14,7 @@ import { ArticleBody } from '@/components/article-body';
 import { JsonLd } from '@/components/json-ld';
 import { ReadingProgress } from '@/components/reading-progress';
 import { siteHref, siteName, socialImage } from '@/lib/site-config';
+import { articleDescription } from '@/lib/article-seo';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -30,16 +31,17 @@ const loadArticle = cache(async (id: string) => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await loadArticle((await params).id);
   const url = siteHref('/article/' + article.id);
+  const description = articleDescription(article);
   const images = article.coverImages.length > 0
     ? article.coverImages.map((image) => ({ url: image.src, alt: image.alt || article.title })) : [socialImage];
   return {
-    title: article.title, description: article.excerpt,
+    title: article.title, description,
     alternates: { canonical: url, languages: { 'bn-BD': url } },
     openGraph: {
-      type: 'article', locale: 'bn_BD', siteName, title: article.title, description: article.excerpt,
-      url, publishedTime: article.publishedDate, section: 'বিজ্ঞান', images,
+      type: 'article', locale: 'bn_BD', siteName, title: article.title, description,
+      url, publishedTime: article.publishedDate, modifiedTime: article.modifiedDate ?? article.publishedDate, section: 'বিজ্ঞান', images,
     },
-    twitter: { card: 'summary_large_image', title: article.title, description: article.excerpt, images },
+    twitter: { card: 'summary_large_image', title: article.title, description, images },
   };
 }
 
@@ -53,12 +55,14 @@ export default async function ArticlePage({ params }: Props) {
         '@graph': [
           {
             '@type': 'NewsArticle', '@id': siteHref('/article/' + article.id + '#article'),
-            headline: article.title, description: article.excerpt, inLanguage: 'bn-BD', articleSection: 'বিজ্ঞান',
+            headline: article.title, description: articleDescription(article), inLanguage: 'bn-BD', articleSection: 'বিজ্ঞান',
             url: siteHref('/article/' + article.id), mainEntityOfPage: siteHref('/article/' + article.id),
             datePublished: article.publishedDate, isAccessibleForFree: true,
+            dateModified: article.modifiedDate ?? article.publishedDate,
             image: article.coverImages.length > 0 ? article.coverImages.map(({ src }) => src) : [siteHref(socialImage.url)],
             publisher: { '@type': 'Organization', name: siteName, url: siteHref('/'), logo: { '@type': 'ImageObject', url: siteHref('/brand/logo-mark.png'), width: 512, height: 512 } },
             creditText: 'এই প্রতিবেদনটি AI-এর সহায়তায় বাংলায় অনূদিত। মূল প্রতিবেদনের সূত্র নিচে দেওয়া আছে।',
+            translator: { '@type': 'Organization', name: siteName, url: siteHref('/') },
             citation: article.originalSources.map(({ url }) => url),
             ...(article.translatedSource ? {
               isBasedOn: article.translatedSource.url,

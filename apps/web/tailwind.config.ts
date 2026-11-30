@@ -6,7 +6,7 @@ export default {
     extend: {
       fontFamily: {
         editorial: ['var(--reader-font-family)'],
-        mono: ['var(--font-jetbrains)', 'var(--font-purno)', 'monospace'],
+        mono: ['var(--font-jetbrains)', 'var(--font-editorial)', 'monospace'],
       },
       colors: {
         border: 'hsl(var(--border))',

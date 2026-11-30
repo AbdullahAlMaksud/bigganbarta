@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { fetchNews } from '@/lib/api-client';
 import { banglaNumber, newsHref } from '@/lib/news-format';
 import { JsonLd } from '@/components/json-ld';
-import { siteDescription, siteHref, siteName, socialImage } from '@/lib/site-config';
+import { siteDescription, siteHref, siteName, siteTitle, socialImage } from '@/lib/site-config';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -16,7 +16,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const params = await searchParams;
   const page = newsQuerySchema.shape.page.safeParse(Number(params.page ?? 1)).data ?? 1;
   const url = siteHref(page > 1 ? '/?page=' + page : '/');
-  const title = page > 1 ? 'বিজ্ঞানের খবর — পাতা ' + banglaNumber.format(page) : 'বিজ্ঞানবার্তা — বিশ্বের বিজ্ঞান, সহজ বাংলায়';
+  const title = page > 1 ? 'বিজ্ঞানের খবর — পাতা ' + banglaNumber.format(page) + ' | ' + siteName : siteTitle;
   return {
     title: { absolute: title },
     alternates: { canonical: url, languages: { 'bn-BD': url } },
@@ -37,11 +37,20 @@ export default async function Home({ searchParams }: Props) {
         '@context': 'https://schema.org',
         '@graph': [
           { '@type': 'Organization', '@id': siteHref('/#organization'), name: siteName, url: siteHref('/'), logo: { '@type': 'ImageObject', url: siteHref('/brand/logo-mark.png'), width: 512, height: 512 } },
-          { '@type': 'WebSite', '@id': siteHref('/#website'), name: siteName, url: siteHref('/'), description: siteDescription, inLanguage: 'bn-BD', publisher: { '@id': siteHref('/#organization') } },
+          { '@type': 'WebSite', '@id': siteHref('/#website'), name: siteName, alternateName: 'Biggan Darpan', url: siteHref('/'), description: siteDescription, inLanguage: 'bn-BD', publisher: { '@id': siteHref('/#organization') } },
+          {
+            '@type': 'CollectionPage', '@id': siteHref(page > 1 ? '/?page=' + page : '/'),
+            name: page > 1 ? 'বিজ্ঞানের খবর — পাতা ' + banglaNumber.format(page) : siteTitle,
+            description: siteDescription, inLanguage: 'bn-BD', isPartOf: { '@id': siteHref('/#website') },
+            mainEntity: { '@type': 'ItemList', itemListElement: articles.map((article, index) => ({
+              '@type': 'ListItem', position: (page - 1) * 9 + index + 1, name: article.title,
+              url: siteHref('/article/' + article.id),
+            })) },
+          },
         ],
       }} />
-      <section aria-labelledby="latest-news" className="site-container grid gap-5 py-5 sm:py-8 lg:grid-cols-[7rem_1fr] lg:gap-8">
-        <div className="lg:border-r lg:pr-6">
+      <section aria-labelledby="latest-news" className="site-container grid gap-5 py-5 sm:py-8 lg:grid-cols-[3rem_1fr] lg:gap-6">
+        <div className="lg:border-r lg:pr-3">
           <h1 id="latest-news" className="font-editorial text-3xl font-semibold lg:sticky lg:top-24 lg:[writing-mode:vertical-rl]">সর্বশেষ</h1>
         </div>
         <div className="min-w-0">

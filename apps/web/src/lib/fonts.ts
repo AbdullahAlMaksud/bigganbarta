@@ -10,6 +10,7 @@ const purno = localFont({
   ], variable: '--font-purno', display: 'swap', preload: true,
 });
 const inter = localFont({ src: '../fonts/inter-variable.woff2', weight: '100 900', variable: '--font-inter', display: 'swap', preload: false });
+const bornomala = localFont({ src: '../fonts/bornomala-vintage.ttf', weight: '400', variable: '--font-bornomala', display: 'swap', preload: false });
 const mono = localFont({ src: '../fonts/jetbrains-mono-variable.woff2', weight: '100 800', variable: '--font-jetbrains', display: 'swap', preload: false });
 const newsreader = localFont({
   src: [
@@ -24,6 +25,6 @@ const playfair = localFont({
   ], variable: '--font-playfair', display: 'swap', preload: false,
 });
 const hind = Hind_Siliguri({ subsets: ['bengali', 'latin'], weight: ['400', '500', '600', '700'], variable: '--font-bangla', display: 'swap', preload: false });
-const editorial = Noto_Serif_Bengali({ subsets: ['bengali', 'latin'], weight: ['500', '600', '700'], variable: '--font-editorial', display: 'swap', preload: false });
+const editorial = Noto_Serif_Bengali({ subsets: ['bengali', 'latin'], weight: ['400', '500', '600', '700'], variable: '--font-editorial', display: 'swap', preload: false });
 
-export const fontVariables = [purno, inter, mono, newsreader, playfair, hind, editorial].map((font) => font.variable).join(' ');
+export const fontVariables = [purno, bornomala, inter, mono, newsreader, playfair, hind, editorial].map((font) => font.variable).join(' ');

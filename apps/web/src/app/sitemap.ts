@@ -13,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const news = await fetchSitemapNews(page);
     for (const article of news.articles) {
       if (urls.size >= 50000) break;
-      urls.set(article.id, { url: siteHref('/article/' + article.id) });
+      urls.set(article.id, { url: siteHref('/article/' + article.id), lastModified: article.modifiedDate ?? article.publishedDate });
     }
     if (!news.hasMore) break;
   }

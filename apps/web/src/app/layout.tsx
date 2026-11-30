@@ -5,17 +5,18 @@ import { SmoothScroll } from '@/components/smooth-scroll';
 import { ReaderSettingsProvider } from '@/components/reader-settings-provider';
 import { fontVariables } from '@/lib/fonts';
 import { themeBootstrap } from '@/lib/reader-settings';
-import { isIndexable, siteDescription, siteName, siteUrl, socialImage } from '@/lib/site-config';
+import { isIndexable, siteDescription, siteName, siteTitle, siteUrl, socialImage } from '@/lib/site-config';
 import 'lenis/dist/lenis.css';
 import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   applicationName: siteName,
-  title: { default: 'বিজ্ঞানবার্তা — বিশ্বের বিজ্ঞান, সহজ বাংলায়', template: '%s | বিজ্ঞানবার্তা' },
+  title: { default: siteTitle, template: '%s | ' + siteName },
   description: siteDescription,
   publisher: siteName,
   category: 'science',
+  formatDetection: { telephone: false },
   openGraph: {
     type: 'website', siteName, title: siteName, description: siteDescription,
     locale: 'bn_BD', url: siteUrl, images: [socialImage],

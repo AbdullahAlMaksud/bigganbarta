@@ -2,58 +2,81 @@
 
 import { Settings2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { Slider } from '@/components/ui/slider';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useReaderSettings } from '@/components/reader-settings-provider';
-import { readerFonts, type ReaderSettings } from '@/lib/reader-settings';
+import { readerFonts, readerThemes, type ReaderSettings } from '@/lib/reader-settings';
 import { banglaNumber } from '@/lib/news-format';
 
-const selectClass = 'mt-2 h-11 w-full border border-input bg-background px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring';
+function SpacingSlider({ id, label, value, min, max, step, pixels = false, onChange }: {
+  id: string; label: string; value: number; min: number; max: number; step: number;
+  pixels?: boolean; onChange: (value: number) => void;
+}) {
+  return <div className="space-y-4">
+    <div className="flex items-center justify-between gap-3">
+      <Label id={id + '-label'} className="text-base">{label}</Label>
+      <span className="text-sm text-muted-foreground">{banglaNumber.format(value)}{pixels ? ' পিক্সেল' : ''}</span>
+    </div>
+    <Slider aria-labelledby={id + '-label'} aria-label={label} min={min} max={max} step={step} value={[value]} onValueChange={(values) => onChange(values[0] ?? value)} />
+  </div>;
+}
 
 export function ReaderSettingsDialog() {
   const { settings, update, reset } = useReaderSettings();
   return (
     <Dialog>
       <DialogTrigger asChild><Button variant="ghost" aria-label="পড়ার সেটিংস" className="h-16 w-10 border-r border-border px-0 sm:w-14"><Settings2 className="!size-5" aria-hidden="true" /></Button></DialogTrigger>
-      <DialogContent className="max-h-[85dvh] overflow-y-auto border-foreground sm:max-w-xl" data-lenis-prevent>
+      <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto sm:max-w-xl" data-lenis-prevent>
         <DialogHeader>
           <DialogTitle className="text-2xl">পড়ার সেটিংস</DialogTitle>
           <DialogDescription className="text-base">নিজের মতো সাজিয়ে পড়ুন। এই ব্রাউজারেই আপনার পছন্দ সেভ থাকবে।</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-5 py-2">
-          <label className="text-base font-semibold">ফন্ট
-            <select aria-label="ফন্ট" className={selectClass} value={settings.font} onChange={(event) => update({ font: event.target.value as ReaderSettings['font'] })}>
-              {readerFonts.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-            </select>
-            <span className="mt-2 block text-sm font-normal text-muted-foreground">ইংরেজি ফন্টের সঙ্গে বাংলা অক্ষরের জন্য পূর্ণ ব্যবহার হবে।</span>
-          </label>
-          <label className="text-base font-semibold">লেখার আকার <span className="float-right font-normal">{banglaNumber.format(settings.fontSize)} পিক্সেল</span>
-            <input aria-label="লেখার আকার" className="mt-3 w-full accent-current" type="range" min={18} max={30} step={1} value={settings.fontSize} onChange={(event) => update({ fontSize: Number(event.target.value) })} />
-          </label>
-          <div className="grid grid-cols-2 gap-4">
-            <label className="text-base font-semibold">পাতার প্রস্থ
-              <select aria-label="পাতার প্রস্থ" className={selectClass} value={settings.width} onChange={(event) => update({ width: event.target.value as ReaderSettings['width'] })}>
-                <option value="compact">সরু</option><option value="comfortable">স্বাভাবিক</option><option value="wide">প্রশস্ত</option>
-              </select>
-            </label>
-            <label className="text-base font-semibold">লেখার বিন্যাস
-              <select aria-label="লেখার বিন্যাস" className={selectClass} value={settings.align} onChange={(event) => update({ align: event.target.value as ReaderSettings['align'] })}>
-                <option value="left">বামে</option><option value="justify">দুই পাশে সমান</option><option value="center">মাঝে</option>
-              </select>
-            </label>
+        <div className="grid gap-6 py-2">
+          <div className="space-y-2">
+            <Label htmlFor="reader-font" className="text-base">ফন্ট</Label>
+            <Select value={settings.font} onValueChange={(font) => update({ font: font as ReaderSettings['font'] })}>
+              <SelectTrigger id="reader-font" aria-label="ফন্ট" className="h-11 text-base"><SelectValue /></SelectTrigger>
+              <SelectContent data-lenis-prevent>{readerFonts.map(({ value, label, family }) => <SelectItem key={value} value={value} className="min-h-10 text-base" style={{ fontFamily: family }}>{label}</SelectItem>)}</SelectContent>
+            </Select>
+            <p className="text-sm text-muted-foreground">ইংরেজি ফন্টের সঙ্গে বাংলা অক্ষরের জন্য নোটো সেরিফ বাংলা ব্যবহার হবে।</p>
           </div>
-          <label className="text-base font-semibold">লাইনের ফাঁক <span className="float-right font-normal">{banglaNumber.format(settings.lineHeight)}</span>
-            <input aria-label="লাইনের ফাঁক" className="mt-3 w-full accent-current" type="range" min={1.5} max={2.4} step={0.1} value={settings.lineHeight} onChange={(event) => update({ lineHeight: Number(event.target.value) })} />
-          </label>
-          <label className="flex min-h-11 items-center gap-3 border p-3 text-base"><input type="checkbox" className="size-4 accent-current" checked={settings.indent} onChange={(event) => update({ indent: event.target.checked })} />অনুচ্ছেদের প্রথম লাইন একটু ভেতরে</label>
-          <fieldset>
-            <legend className="mb-2 text-base font-semibold">থিম</legend>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {([['light', 'সাদা'], ['dark', 'কালো'], ['sepia', 'কাগজ'], ['system', 'ডিভাইস']] as const).map(([theme, label]) => (
-                <Button key={theme} type="button" variant={settings.theme === theme ? 'default' : 'outline'} aria-pressed={settings.theme === theme} onClick={() => update({ theme })} className="min-h-11 text-base">{label}</Button>
-              ))}
+          <SpacingSlider id="reader-size" label="লেখার আকার" value={settings.fontSize} min={18} max={30} step={1} pixels onChange={(fontSize) => update({ fontSize })} />
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="reader-width" className="text-base">পাতার প্রস্থ</Label>
+              <Select value={settings.width} onValueChange={(width) => update({ width: width as ReaderSettings['width'] })}>
+                <SelectTrigger id="reader-width" aria-label="পাতার প্রস্থ" className="h-11 text-base"><SelectValue /></SelectTrigger>
+                <SelectContent data-lenis-prevent><SelectItem value="compact">সরু</SelectItem><SelectItem value="comfortable">স্বাভাবিক</SelectItem><SelectItem value="wide">প্রশস্ত</SelectItem></SelectContent>
+              </Select>
             </div>
+            <div className="space-y-2">
+              <Label htmlFor="reader-align" className="text-base">লেখার বিন্যাস</Label>
+              <Select value={settings.align} onValueChange={(align) => update({ align: align as ReaderSettings['align'] })}>
+                <SelectTrigger id="reader-align" aria-label="লেখার বিন্যাস" className="h-11 text-base"><SelectValue /></SelectTrigger>
+                <SelectContent data-lenis-prevent><SelectItem value="left">বামে</SelectItem><SelectItem value="justify">দুই পাশে সমান</SelectItem><SelectItem value="center">মাঝে</SelectItem></SelectContent>
+              </Select>
+            </div>
+          </div>
+          <SpacingSlider id="reader-lines" label="লাইনের ফাঁক" value={settings.lineHeight} min={1.5} max={2.4} step={0.1} onChange={(lineHeight) => update({ lineHeight })} />
+          <SpacingSlider id="reader-paragraphs" label="অনুচ্ছেদের ফাঁক" value={settings.paragraphSpacing} min={8} max={48} step={4} pixels onChange={(paragraphSpacing) => update({ paragraphSpacing })} />
+          <div className="flex min-h-11 items-center gap-3 border p-3">
+            <Checkbox id="reader-indent" checked={settings.indent} onCheckedChange={(checked) => update({ indent: checked === true })} />
+            <Label htmlFor="reader-indent" className="cursor-pointer text-base leading-relaxed">অনুচ্ছেদের প্রথম লাইন একটু ভেতরে</Label>
+          </div>
+          <fieldset>
+            <legend className="mb-3 text-base font-semibold">থিম</legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {readerThemes.map(({ value, label, swatch }) => <Button key={value} type="button" variant={settings.theme === value ? 'default' : 'outline'} aria-pressed={settings.theme === value} onClick={() => update({ theme: value })} className="min-h-11 text-base"><span aria-hidden="true" className="size-3.5 shrink-0 border border-current" style={{ background: swatch }} />{label}</Button>)}
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">থিম বদলাতে কীবোর্ডে <kbd className="border px-1.5 py-0.5 text-foreground">D</kbd> চাপুন।</p>
           </fieldset>
-          <p className="border bg-muted p-4" style={{ fontFamily: readerFonts.find(({ value }) => value === settings.font)!.family, fontSize: settings.fontSize, lineHeight: settings.lineHeight, textAlign: settings.align }}>বিজ্ঞান আমাদের প্রশ্ন করতে শেখায়। ছোট একটি প্রশ্ন থেকেই শুরু হতে পারে নতুন আবিষ্কার। Science begins with curiosity.</p>
+          <div className="border bg-muted p-4" style={{ fontFamily: readerFonts.find(({ value }) => value === settings.font)!.family, fontSize: settings.fontSize, lineHeight: settings.lineHeight, textAlign: settings.align }}>
+            <p>বিজ্ঞান আমাদের প্রশ্ন করতে শেখায়। ছোট একটি প্রশ্ন থেকেই শুরু হতে পারে নতুন আবিষ্কার।</p>
+            <p style={{ marginTop: settings.paragraphSpacing }}>জানার এই যাত্রায় প্রতিটি প্রশ্নই গুরুত্বপূর্ণ। Science begins with curiosity.</p>
+          </div>
           <Button type="button" variant="outline" onClick={reset} className="min-h-11 text-base">ডিফল্ট সেটিংসে ফিরুন</Button>
         </div>
       </DialogContent>

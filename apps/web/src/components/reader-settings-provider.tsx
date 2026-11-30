@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { defaultReaderSettings, readerFonts, readerSettingsSchema, settingsStorageKey, type ReaderSettings } from '@/lib/reader-settings';
+import { defaultReaderSettings, readerFonts, readerSettingsSchema, readerThemes, settingsStorageKey, type ReaderSettings } from '@/lib/reader-settings';
 
 const SettingsContext = createContext<{
   settings: ReaderSettings;
@@ -36,6 +36,7 @@ export function ReaderSettingsProvider({ children }: { children: ReactNode }) {
     root.style.setProperty('--reader-font-family', readerFonts.find(({ value }) => value === settings.font)!.family);
     root.style.setProperty('--reader-font-size', settings.fontSize + 'px');
     root.style.setProperty('--reader-line-height', String(settings.lineHeight));
+    root.style.setProperty('--reader-paragraph-gap', settings.paragraphSpacing + 'px');
     root.style.setProperty('--reader-align', settings.align);
     root.style.setProperty('--reader-indent', settings.indent ? '1.5em' : '0');
     const widths = { compact: ['44rem', '64rem'], comfortable: ['54rem', '80rem'], wide: ['68rem', '96rem'] };
@@ -44,6 +45,21 @@ export function ReaderSettingsProvider({ children }: { children: ReactNode }) {
     try { localStorage.setItem(settingsStorageKey, JSON.stringify(settings)); } catch { /* Preferences still work for this session. */ }
     return () => media.removeEventListener('change', applyTheme);
   }, [settings, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key.toLowerCase() !== 'd' || event.altKey || event.ctrlKey || event.metaKey || event.repeat || event.isComposing || event.defaultPrevented) return;
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable], [role="textbox"], [role="combobox"], [role="listbox"], [role="option"]')) return;
+      event.preventDefault();
+      setSettings((current) => {
+        const index = readerThemes.findIndex(({ value }) => value === current.theme);
+        return { ...current, theme: readerThemes[(index + 1) % readerThemes.length]!.value };
+      });
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [ready]);
 
   return <SettingsContext.Provider value={{ settings, update: (changes) => setSettings((current) => readerSettingsSchema.parse({ ...current, ...changes })), reset: () => setSettings(defaultReaderSettings) }}>{children}</SettingsContext.Provider>;
 }

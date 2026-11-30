@@ -1,27 +1,41 @@
 import { z } from 'zod';
 
 export const readerSettingsSchema = z.object({
-  font: z.enum(['purno', 'noto', 'hind', 'inter', 'newsreader', 'playfair', 'mono']),
+  font: z.enum(['purno', 'bornomala', 'noto', 'hind', 'inter', 'newsreader', 'playfair', 'mono']),
   fontSize: z.number().int().min(18).max(30),
   width: z.enum(['compact', 'comfortable', 'wide']),
   align: z.enum(['left', 'justify', 'center']),
   indent: z.boolean(),
   lineHeight: z.number().min(1.5).max(2.4),
-  theme: z.enum(['light', 'dark', 'sepia', 'system']),
+  paragraphSpacing: z.number().int().min(8).max(48),
+  theme: z.enum(['light', 'dark', 'sepia', 'slate', 'forest', 'rose', 'solarized', 'lavender', 'system']),
 });
 export type ReaderSettings = z.infer<typeof readerSettingsSchema>;
 export const settingsStorageKey = 'bigganbarta-reader-settings-v1';
 export const defaultReaderSettings: ReaderSettings = {
-  font: 'purno', fontSize: 22, width: 'comfortable', align: 'left', indent: false, lineHeight: 1.9, theme: 'light',
+  font: 'purno', fontSize: 22, width: 'comfortable', align: 'center', indent: false, lineHeight: 1.9, paragraphSpacing: 24, theme: 'light',
 };
 export const readerFonts = [
   { value: 'purno', label: 'পূর্ণ', family: 'var(--font-purno), serif' },
+  { value: 'bornomala', label: 'বর্ণমালা ভিনটেজ', family: 'var(--font-bornomala), var(--font-editorial), serif' },
   { value: 'noto', label: 'নোটো সেরিফ বাংলা', family: 'var(--font-editorial), serif' },
   { value: 'hind', label: 'হিন্দ শিলিগুড়ি', family: 'var(--font-bangla), sans-serif' },
-  { value: 'inter', label: 'Inter + পূর্ণ', family: 'var(--font-inter), var(--font-purno), sans-serif' },
-  { value: 'newsreader', label: 'Newsreader + পূর্ণ', family: 'var(--font-newsreader), var(--font-purno), serif' },
-  { value: 'playfair', label: 'Playfair Display + পূর্ণ', family: 'var(--font-playfair), var(--font-purno), serif' },
-  { value: 'mono', label: 'JetBrains Mono + পূর্ণ', family: 'var(--font-jetbrains), var(--font-purno), monospace' },
+  { value: 'inter', label: 'Inter + নোটো সেরিফ', family: 'var(--font-inter), var(--font-editorial), serif' },
+  { value: 'newsreader', label: 'Newsreader + নোটো সেরিফ', family: 'var(--font-newsreader), var(--font-editorial), serif' },
+  { value: 'playfair', label: 'Playfair Display + নোটো সেরিফ', family: 'var(--font-playfair), var(--font-editorial), serif' },
+  { value: 'mono', label: 'JetBrains Mono + নোটো সেরিফ', family: 'var(--font-jetbrains), var(--font-editorial), monospace' },
 ] as const;
 
-export const themeBootstrap = `(function(){try{var p=JSON.parse(localStorage.getItem('${settingsStorageKey}')||'{}');var t=['light','dark','sepia','system'].includes(p.theme)?p.theme:'light';document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;}catch(e){}})();`;
+export const readerThemes: { value: ReaderSettings['theme']; label: string; swatch: string }[] = [
+  { value: 'light', label: 'সাদা', swatch: '#fff' },
+  { value: 'dark', label: 'কালো', swatch: '#141414' },
+  { value: 'sepia', label: 'কাগজ', swatch: '#f3ebde' },
+  { value: 'slate', label: 'রাত', swatch: '#17212e' },
+  { value: 'forest', label: 'সবুজ', swatch: '#e7efe7' },
+  { value: 'rose', label: 'গোলাপি', swatch: '#f9e9ed' },
+  { value: 'solarized', label: 'বালুকা', swatch: '#f7edce' },
+  { value: 'lavender', label: 'ল্যাভেন্ডার', swatch: '#eee9f8' },
+  { value: 'system', label: 'ডিভাইস', swatch: 'linear-gradient(90deg,#fff 50%,#141414 50%)' },
+];
+
+export const themeBootstrap = `(function(){try{var p=JSON.parse(localStorage.getItem('${settingsStorageKey}')||'{}');var t=${JSON.stringify(readerThemes.map(({ value }) => value))}.includes(p.theme)?p.theme:'light';document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;}catch(e){}})();`;

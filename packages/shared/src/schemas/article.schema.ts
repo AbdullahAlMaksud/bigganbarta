@@ -37,6 +37,7 @@ export const articlePreviewSchema = z.object({
   category: categorySchema,
   sourceCount: z.number().int().min(1),
   publishedDate: z.iso.datetime(),
+  modifiedDate: z.iso.datetime().optional(),
   coverImages: z.array(coverImageSchema).max(6).default([]),
 });
 

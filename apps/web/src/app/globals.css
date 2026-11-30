@@ -25,7 +25,8 @@
     --reader-font-family: var(--font-purno), serif;
     --reader-font-size: 22px;
     --reader-line-height: 1.9;
-    --reader-align: left;
+    --reader-align: center;
+    --reader-paragraph-gap: 24px;
     --reader-indent: 0;
     --reader-width: 54rem;
     --site-width: 80rem;
@@ -69,7 +70,53 @@
     --ring: 30 16% 24%;
   }
 
-  [data-theme="dark"] .brand-mark { filter: invert(1); }
+  :root[data-theme="slate"] {
+    --background: 215 32% 12%; --foreground: 214 25% 91%;
+    --card: 215 30% 14%; --card-foreground: 214 25% 91%;
+    --primary: 214 25% 91%; --primary-foreground: 215 32% 12%;
+    --secondary: 215 25% 19%; --secondary-foreground: 214 25% 91%;
+    --muted: 215 25% 19%; --muted-foreground: 215 17% 72%;
+    --accent: 215 25% 24%; --accent-foreground: 214 25% 96%;
+    --border: 215 20% 32%; --input: 215 20% 38%; --ring: 214 25% 86%;
+    color-scheme: dark;
+  }
+  :root[data-theme="forest"] {
+    --background: 115 20% 94%; --foreground: 130 22% 15%;
+    --card: 115 18% 97%; --card-foreground: 130 22% 15%;
+    --primary: 130 22% 15%; --primary-foreground: 115 20% 97%;
+    --secondary: 115 18% 88%; --secondary-foreground: 130 22% 15%;
+    --muted: 115 18% 88%; --muted-foreground: 130 14% 35%;
+    --accent: 115 20% 84%; --accent-foreground: 130 22% 15%;
+    --border: 125 14% 73%; --input: 125 14% 66%; --ring: 130 22% 25%;
+  }
+  :root[data-theme="rose"] {
+    --background: 345 42% 96%; --foreground: 345 24% 17%;
+    --card: 345 35% 98%; --card-foreground: 345 24% 17%;
+    --primary: 345 24% 17%; --primary-foreground: 345 42% 98%;
+    --secondary: 345 33% 91%; --secondary-foreground: 345 24% 17%;
+    --muted: 345 33% 91%; --muted-foreground: 345 15% 38%;
+    --accent: 345 32% 87%; --accent-foreground: 345 24% 17%;
+    --border: 345 22% 76%; --input: 345 22% 68%; --ring: 345 24% 27%;
+  }
+  :root[data-theme="solarized"] {
+    --background: 45 64% 92%; --foreground: 42 38% 17%;
+    --card: 45 60% 96%; --card-foreground: 42 38% 17%;
+    --primary: 42 38% 17%; --primary-foreground: 45 64% 96%;
+    --secondary: 44 46% 85%; --secondary-foreground: 42 38% 17%;
+    --muted: 44 46% 85%; --muted-foreground: 42 23% 35%;
+    --accent: 44 44% 81%; --accent-foreground: 42 38% 17%;
+    --border: 42 30% 66%; --input: 42 30% 60%; --ring: 42 38% 27%;
+  }
+  :root[data-theme="lavender"] {
+    --background: 260 36% 95%; --foreground: 260 24% 18%;
+    --card: 260 30% 98%; --card-foreground: 260 24% 18%;
+    --primary: 260 24% 18%; --primary-foreground: 260 36% 98%;
+    --secondary: 260 27% 90%; --secondary-foreground: 260 24% 18%;
+    --muted: 260 27% 90%; --muted-foreground: 260 16% 38%;
+    --accent: 260 27% 86%; --accent-foreground: 260 24% 18%;
+    --border: 260 18% 74%; --input: 260 18% 67%; --ring: 260 24% 28%;
+  }
+  [data-theme="dark"] .brand-mark, [data-theme="slate"] .brand-mark { filter: invert(1); }
 
   * {
     @apply border-border;
@@ -135,7 +182,7 @@
   }
 
   .article-body > * + * {
-    @apply mt-6;
+    margin-top: var(--reader-paragraph-gap);
   }
 
   .article-body p {
@@ -162,7 +209,7 @@
   .article-body blockquote {
     @apply border-l-2 border-foreground bg-muted p-5 sm:p-6;
   }
-  .article-body blockquote p + p { @apply mt-4; }
+  .article-body blockquote p + p { margin-top: var(--reader-paragraph-gap); }
   .article-body cite {
     @apply mt-3 block text-base not-italic text-muted-foreground;
   }
@@ -185,6 +232,7 @@
   .article-callout > * + * { @apply mt-4; }
   .article-callout > :first-child { @apply mt-0; }
   .article-callout > p:first-child { @apply font-bold; }
+  .article-callout > p + p { margin-top: var(--reader-paragraph-gap); }
   .article-callout h2,
   .article-callout h3 { @apply mb-3 mt-0 text-xl font-bold; }
 }
