@@ -6,7 +6,8 @@ import type { NewsPipeline } from './ai-pipeline.service.js';
 export function schedulePipeline(env: AppEnv, pipeline: NewsPipeline) {
   return cron.schedule(env.PIPELINE_CRON, async () => {
     try {
-      console.info('Scheduled news pipeline completed', await pipeline.run());
+      const refresh = await pipeline.ensureFresh();
+      console.info('Scheduled news refresh checked', { started: refresh.started, reason: refresh.reason });
     } catch (error) {
       if (error instanceof AppError && error.code === 'PIPELINE_RUNNING') return;
       console.error('Scheduled news pipeline failed', {

@@ -40,5 +40,11 @@ export const pipelineJobSchema = z.object({
   result: pipelineResultSchema.optional(),
 });
 export type PipelineJob = z.infer<typeof pipelineJobSchema>;
+export const pipelineRefreshSchema = z.object({
+  started: z.boolean(),
+  reason: z.enum(['started', 'fresh', 'running', 'cooldown']),
+  job: pipelineJobSchema.nullable(),
+});
+export type PipelineRefresh = z.infer<typeof pipelineRefreshSchema>;
 export type PipelineResult = z.infer<typeof pipelineResultSchema>;
 export type PipelineProgress = Partial<Pick<PipelineJob, 'stage' | 'processed' | 'total' | 'saved' | 'articleIds'>>;

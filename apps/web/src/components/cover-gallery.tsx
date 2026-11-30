@@ -12,15 +12,16 @@ type Props = {
   compact?: boolean;
   sourceName?: string;
   hideCaption?: boolean;
+  stacked?: boolean;
 };
 
-export function CoverGallery({ images, title, compact = false, sourceName, hideCaption = false }: Props) {
+export function CoverGallery({ images, title, compact = false, sourceName, hideCaption = false, stacked = false }: Props) {
   const [selected, setSelected] = useState(0);
   const [failed, setFailed] = useState<string[]>([]);
   const available = images.filter((image) => !failed.includes(image.src));
   const image = available[selected] ?? available[0];
   if (!image) return images.length > 0
-    ? <p className="flex h-full min-h-44 items-center justify-center border bg-muted p-4 text-center text-sm text-muted-foreground">ছবিটি লোড করা যায়নি।</p>
+    ? <p className={cn('flex h-full items-center justify-center border bg-muted text-center text-muted-foreground', compact && stacked ? 'p-2 text-xs sm:min-h-44 sm:p-4 sm:text-sm' : 'min-h-44 p-4 text-sm')}>ছবিটি লোড করা যায়নি।</p>
     : null;
 
   function hideImage() {
@@ -30,12 +31,14 @@ export function CoverGallery({ images, title, compact = false, sourceName, hideC
 
   return (
     <figure className={compact ? 'h-full' : undefined}>
-      <div className={cn('overflow-hidden bg-muted', compact ? 'h-full min-h-44' : 'aspect-[16/10] border')}>
+      <div className={cn('overflow-hidden bg-muted', compact ? stacked ? 'h-full sm:min-h-44' : 'h-full min-h-44' : 'aspect-[16/10] border')}>
         <img
           src={image.src} alt={compact ? '' : image.alt || title}
           width={1200} height={750} loading="lazy" decoding="async"
           referrerPolicy="no-referrer" onError={hideImage}
-          className={cn('w-full object-cover grayscale', compact ? 'h-full min-h-44' : 'h-full')}
+          className={cn('w-full object-cover grayscale',
+            compact ? stacked ? 'h-full sm:min-h-44' : 'h-full min-h-44'
+              : 'h-full transition-[filter] duration-300 hover:grayscale-0 motion-reduce:transition-none')}
         />
       </div>
       {!compact && !hideCaption && (

@@ -24,6 +24,10 @@ export function pipelineRoutes(pipeline: NewsPipeline, secret: string) {
     if (!request.success) throw new AppError(400, 'INVALID_REQUEST', 'রানের অপশন সঠিক নয়।');
     return context.json(await pipeline.start(request.data), 202);
   });
+  routes.post('/refresh', async (context) => {
+    const refresh = await pipeline.ensureFresh();
+    return context.json(refresh, refresh.started ? 202 : 200);
+  });
   routes.get('/jobs', async (context) => context.json({ job: await pipeline.status() }));
   routes.get('/jobs/:id', async (context) => {
     const id = z.uuid().safeParse(context.req.param('id'));

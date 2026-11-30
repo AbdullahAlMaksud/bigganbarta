@@ -17,4 +17,5 @@ const schema = new Schema({
   result: Schema.Types.Mixed,
 }, { versionKey: false });
 schema.index({ startedAt: -1 });
+schema.index({ stage: 1, startedAt: -1 });
 export const PipelineJobModel = model('PipelineJob', schema);

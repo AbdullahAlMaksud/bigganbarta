@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Header } from '@/components/header';
 import { SmoothScroll } from '@/components/smooth-scroll';
+import { VisitNewsRefresh } from '@/components/visit-news-refresh';
 import { ReaderSettingsProvider } from '@/components/reader-settings-provider';
 import { fontVariables } from '@/lib/fonts';
 import { themeBootstrap } from '@/lib/reader-settings';
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ReaderSettingsProvider>
           <Header />
           <SmoothScroll />
+          <VisitNewsRefresh />
           {children}
         </ReaderSettingsProvider>
       </body>

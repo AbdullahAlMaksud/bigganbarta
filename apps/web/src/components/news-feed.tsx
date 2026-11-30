@@ -30,7 +30,7 @@ export function NewsFeed({ articles }: { articles: ArticlePreview[] }) {
         </div>
       </div>
       {featured && <NewsCard article={featured} featured />}
-      <div className={view === 'grid' ? 'grid gap-4 md:grid-cols-2' : 'grid gap-3'} data-news-cards>
+      <div className={view === 'grid' ? 'grid grid-cols-2 gap-3 sm:gap-4' : 'grid gap-3'} data-news-cards>
         {rest.map((article) => <NewsCard key={article.id} article={article} list={view === 'list'} />)}
       </div>
     </div>
