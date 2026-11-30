@@ -41,13 +41,14 @@ export function VisitNewsRefresh() {
       }
       if (!result || result.reason === 'fresh' || result.reason === 'cooldown') return;
       let current = result.job;
-      // Another visitor can acquire the lease just before its job record is visible.
-      for (let attempt = 0; !current && attempt < 3; attempt++) {
+      // A lease can be held by a freshness check or a new job not yet visible in MongoDB.
+      const waitingForJob = () => !current || (result.reason === 'running' && !activeStages.has(current.stage));
+      for (let attempt = 0; waitingForJob() && attempt < 3; attempt++) {
         await pause(2500);
         const latest = await read('/api/pipeline') as { job: unknown };
         current = latest.job ? pipelineJobSchema.parse(latest.job) : null;
       }
-      if (!current) return;
+      if (!current || waitingForJob()) return;
       setJob(current);
       let saved = current.saved;
       let failures = 0;
