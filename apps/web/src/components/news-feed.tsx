@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { siteIntro } from '@/lib/site-config';
 
 type View = 'grid' | 'list';
-const storageKey = 'bigganbarta-news-view';
+const storageKey = 'biggandorpon-news-view';
 
 export function NewsFeed({ articles }: { articles: ArticlePreview[] }) {
   const [view, setView] = useState<View>('grid');

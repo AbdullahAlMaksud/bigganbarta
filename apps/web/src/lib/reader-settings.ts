@@ -11,8 +11,8 @@ export const readerSettingsSchema = z.object({
   theme: z.enum(['light', 'dark', 'sepia', 'slate', 'forest', 'rose', 'solarized', 'lavender', 'system']),
 });
 export type ReaderSettings = z.infer<typeof readerSettingsSchema>;
-export const settingsStorageKey = 'biggan-darpan-reader-settings-v2';
-export const legacySettingsStorageKey = 'bigganbarta-reader-settings-v1';
+export const settingsStorageKey = 'biggandorpon-reader-settings-v2';
+export const legacySettingsStorageKey = 'biggandorpon-reader-settings-v1';
 export const defaultReaderSettings: ReaderSettings = {
   font: 'purno', fontSize: 22, width: 'comfortable', align: 'center', indent: false, lineHeight: 1.9, paragraphSpacing: 24, theme: 'light',
 };

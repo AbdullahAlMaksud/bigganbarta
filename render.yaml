@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: bigganbarta-server
+    name: biggandorpon-api
     runtime: node
     plan: free
     buildCommand: corepack pnpm install --frozen-lockfile --prod=false && corepack pnpm exec turbo run build --filter=@ai-news/server

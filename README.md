@@ -80,11 +80,11 @@ The Blueprint uses the Free plan. Render suspends idle Free services after 15 mi
 
 ## Production deployments
 
-The private repository is `AbdullahAlMaksud/bigganbarta`. Push changes to `main` to deploy the Render service `bigganbarta-server`. The Vercel project is `al-maksud-labs/bigganbarta`; its GitHub repository permission is pending. Until connected, deploy the reader from the repository root with `vercel.cmd deploy --prod --yes --scope al-maksud-labs`.
+The private repository is `AbdullahAlMaksud/biggandorpon`. Push changes to `main` to deploy the Render service `biggandorpon-server`. The Vercel project is `al-maksud-labs/biggandorpon`; its GitHub repository permission is pending. Until connected, deploy the reader from the repository root with `vercel.cmd deploy --prod --yes --scope al-maksud-labs`.
 
-- Reader: https://bigganbarta.vercel.app
-- API: https://bigganbarta-server.onrender.com
-- MCP: https://bigganbarta-server.onrender.com/mcp
+- Reader: https://biggandorpon.vercel.app
+- API: https://biggandorpon-api.onrender.com
+- MCP: https://biggandorpon-api.onrender.com/mcp
 
 Production environment variables are configured in the hosting dashboards. Keep local `.env` files out of Git. If a build fails, inspect its deployment logs before pushing another change.
 
@@ -92,7 +92,7 @@ Production environment variables are configured in the hosting dashboards. Keep 
 
 The `public/brand` assets contain an outlined Bengali ব logo, a wordmark, favicons, and a 1200×630 social preview. The lettering uses Noto Serif Bengali under the included SIL Open Font License. The slim square navigation links to the latest articles, sources, and collection modal. Lenis smooths wheel scrolling, honors reduced-motion preferences, and preserves native touch scrolling.
 
-Set `SITE_URL` to the reader's public origin when using a custom domain. The default is `https://bigganbarta.vercel.app`. Pages expose canonical URLs, Bengali Open Graph/Twitter cards, and website/collection/article/breadcrumb JSON-LD, article modification dates, and meaningful article-specific descriptions. `/sitemap.xml` lists available articles and refreshes hourly. `/robots.txt` excludes API routes; preview deployments are marked noindex. Search Console verification and sitemap submission require the domain owner's account.
+Set `SITE_URL` to the reader's public origin when using a custom domain. The default is `https://biggandorpon.vercel.app`. Pages expose canonical URLs, Bengali Open Graph/Twitter cards, and website/collection/article/breadcrumb JSON-LD, article modification dates, and meaningful article-specific descriptions. `/sitemap.xml` lists available articles and refreshes hourly. `/robots.txt` excludes API routes; preview deployments are marked noindex. Search Console verification and sitemap submission require the domain owner's account.
 
 ## Verify the build
 
