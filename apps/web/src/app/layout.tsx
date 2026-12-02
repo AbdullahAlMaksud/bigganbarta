@@ -24,9 +24,9 @@ export const metadata: Metadata = {
   },
   twitter: { card: 'summary_large_image', title: siteName, description: siteDescription, images: [socialImage] },
   icons: {
-    shortcut: '/favicon.ico?v=6',
-    icon: [{ url: '/icon.png?v=6', sizes: '512x512', type: 'image/png' }],
-    apple: [{ url: '/brand/apple-touch-icon.png?v=6', sizes: '180x180', type: 'image/png' }],
+    shortcut: '/favicon.ico?v=7',
+    icon: [{ url: '/icon.png?v=7', sizes: '512x512', type: 'image/png' }],
+    apple: [{ url: '/brand/apple-touch-icon.png?v=7', sizes: '180x180', type: 'image/png' }],
   },
   robots: {
     index: isIndexable, follow: true,
