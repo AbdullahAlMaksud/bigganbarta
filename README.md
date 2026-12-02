@@ -80,7 +80,7 @@ The Blueprint uses the Free plan. Render suspends idle Free services after 15 mi
 
 ## Production deployments
 
-The private repository is `AbdullahAlMaksud/biggandorpon`. Push changes to `main` to deploy the Render service `biggandorpon-server`. The Vercel project is `al-maksud-labs/biggandorpon`; its GitHub repository permission is pending. Until connected, deploy the reader from the repository root with `vercel.cmd deploy --prod --yes --scope al-maksud-labs`.
+The source repository is `AbdullahAlMaksud/biggandorpon`. Push changes to `main` to deploy the Render service `biggandorpon-api`. The Vercel project is `al-maksud-labs/biggandorpon`; its GitHub repository permission is pending. Until connected, deploy the reader from the repository root with `vercel.cmd deploy --prod --yes --scope al-maksud-labs`.
 
 - Reader: https://biggandorpon.vercel.app
 - API: https://biggandorpon-api.onrender.com
