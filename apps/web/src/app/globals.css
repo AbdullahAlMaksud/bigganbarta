@@ -110,7 +110,7 @@
     --accent: 260 27% 86%; --accent-foreground: 260 24% 18%;
     --border: 260 18% 74%; --input: 260 18% 67%; --ring: 260 24% 28%;
   }
-  [data-theme="dark"] .brand-mark, [data-theme="slate"] .brand-mark { filter: invert(1); }
+  [data-theme="dark"] .brand-wordmark, [data-theme="slate"] .brand-wordmark { filter: invert(1); }
 
   * {
     @apply border-border;
