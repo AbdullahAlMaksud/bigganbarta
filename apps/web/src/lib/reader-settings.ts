@@ -14,7 +14,14 @@ export type ReaderSettings = z.infer<typeof readerSettingsSchema>;
 export const settingsStorageKey = 'biggandorpon-reader-settings-v2';
 export const legacySettingsStorageKey = 'biggandorpon-reader-settings-v1';
 export const defaultReaderSettings: ReaderSettings = {
-  font: 'purno', fontSize: 22, width: 'comfortable', align: 'center', indent: false, lineHeight: 1.9, paragraphSpacing: 24, theme: 'light',
+  font: 'noto',
+  fontSize: 20,
+  width: 'comfortable',
+  align: 'justify',
+  indent: true,
+  lineHeight: 1.7,
+  paragraphSpacing: 20,
+  theme: 'light',
 };
 export const readerFonts = [
   { value: 'purno', label: 'পূর্ণ', family: 'var(--font-purno), serif' },
@@ -26,6 +33,26 @@ export const readerFonts = [
   { value: 'playfair', label: 'Playfair Display + নোটো সেরিফ', family: 'var(--font-playfair), var(--font-editorial), serif' },
   { value: 'mono', label: 'JetBrains Mono + নোটো সেরিফ', family: 'var(--font-jetbrains), var(--font-editorial), monospace' },
 ] as const;
+
+const pageWidths = {
+  compact: { reader: '44rem', site: '64rem' },
+  comfortable: { reader: '54rem', site: '80rem' },
+  wide: { reader: '68rem', site: '96rem' },
+};
+
+export function readerStyle(settings: ReaderSettings): Record<`--${string}`, string> {
+  const widths = pageWidths[settings.width];
+  return {
+    '--reader-font-family': readerFonts.find(({ value }) => value === settings.font)!.family,
+    '--reader-font-size': `${settings.fontSize}px`,
+    '--reader-line-height': String(settings.lineHeight),
+    '--reader-paragraph-gap': `${settings.paragraphSpacing}px`,
+    '--reader-align': settings.align,
+    '--reader-indent': settings.indent ? '1.5em' : '0',
+    '--reader-width': widths.reader,
+    '--site-width': widths.site,
+  };
+}
 
 export const readerThemes: { value: ReaderSettings['theme']; label: string; swatch: string }[] = [
   { value: 'light', label: 'সাদা', swatch: '#fff' },
@@ -39,4 +66,4 @@ export const readerThemes: { value: ReaderSettings['theme']; label: string; swat
   { value: 'system', label: 'ডিভাইস', swatch: 'linear-gradient(90deg,#fff 50%,#141414 50%)' },
 ];
 
-export const themeBootstrap = `(function(){try{var p=JSON.parse(localStorage.getItem('${settingsStorageKey}')||localStorage.getItem('${legacySettingsStorageKey}')||'{}');var t=${JSON.stringify(readerThemes.map(({ value }) => value))}.includes(p.theme)?p.theme:'light';document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;}catch(e){}})();`;
+export const themeBootstrap = `(function(){try{var p=JSON.parse(localStorage.getItem('${settingsStorageKey}')||localStorage.getItem('${legacySettingsStorageKey}')||'{}');var t=${JSON.stringify(readerThemes.map(({ value }) => value))}.includes(p.theme)?p.theme:'${defaultReaderSettings.theme}';document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;}catch(e){}})();`;

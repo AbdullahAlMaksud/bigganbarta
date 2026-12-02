@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ArticlePage({ params }: Props) {
   const article = await loadArticle((await params).id);
   return (
-    <main id="main" className="article-reader reading-content mx-auto px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
+    <main id="main" className="site-container article-reader reading-content pb-20 pt-8 sm:pt-12">
       <ReadingProgress />
       <JsonLd data={{
         '@context': 'https://schema.org',
@@ -91,7 +91,7 @@ export default async function ArticlePage({ params }: Props) {
             <CoverGallery images={article.coverImages} title={article.title} sourceName={article.translatedSource?.name} />
           </div>
         )}
-        <Alert role="note" aria-label="অনুবাদ সম্পর্কে" className="mt-8 border-l-2 border-l-foreground">
+        <Alert role="note" aria-label="অনুবাদ সম্পর্কে" className="mt-8 border-l-2 border-l-input bg-muted">
           <AlertDescription className="text-base leading-relaxed text-muted-foreground">
             {article.translation.length > 0
               ? 'এই প্রতিবেদনটি কৃত্রিম বুদ্ধিমত্তা (AI) দিয়ে বাংলায় অনুবাদ করা হয়েছে। অনুবাদে ভুল বা অর্থগত অসংগতি থাকতে পারে।'

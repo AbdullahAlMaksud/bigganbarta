@@ -22,7 +22,7 @@ export default {
         card: { DEFAULT: 'hsl(var(--card))', foreground: 'hsl(var(--card-foreground))' },
         popover: { DEFAULT: 'hsl(var(--background))', foreground: 'hsl(var(--foreground))' },
       },
-      borderRadius: { lg: 'var(--radius)', md: 'var(--radius)', sm: 'var(--radius)' },
+      borderRadius: { button: '0.375rem' },
     },
   },
   plugins: [],

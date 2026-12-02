@@ -7,7 +7,7 @@ const purno = localFont({
     { path: '../fonts/purno-bold.ttf', weight: '700', style: 'normal' },
     { path: '../fonts/purno-italic.ttf', weight: '400', style: 'italic' },
     { path: '../fonts/purno-bold-italic.ttf', weight: '700', style: 'italic' },
-  ], variable: '--font-purno', display: 'swap', preload: true,
+  ], variable: '--font-purno', display: 'swap', preload: false,
 });
 const inter = localFont({ src: '../fonts/inter-variable.woff2', weight: '100 900', variable: '--font-inter', display: 'swap', preload: false });
 const bornomala = localFont({ src: '../fonts/bornomala-vintage.ttf', weight: '400', variable: '--font-bornomala', display: 'swap', preload: false });
@@ -25,6 +25,6 @@ const playfair = localFont({
   ], variable: '--font-playfair', display: 'swap', preload: false,
 });
 const hind = Hind_Siliguri({ subsets: ['bengali', 'latin'], weight: ['400', '500', '600', '700'], variable: '--font-bangla', display: 'swap', preload: false });
-const editorial = Noto_Serif_Bengali({ subsets: ['bengali', 'latin'], weight: ['400', '500', '600', '700'], variable: '--font-editorial', display: 'swap', preload: false });
+const editorial = Noto_Serif_Bengali({ subsets: ['bengali', 'latin'], variable: '--font-editorial', display: 'swap' });
 
 export const fontVariables = [purno, bornomala, inter, mono, newsreader, playfair, hind, editorial].map((font) => font.variable).join(' ');

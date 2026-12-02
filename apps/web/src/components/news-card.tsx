@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 
 export function NewsCard({ article, featured = false, list = false }: { article: ArticlePreview; featured?: boolean; list?: boolean }) {
   return (
-    <Card className="group h-full overflow-hidden border-border hover:border-foreground" data-featured={featured || undefined}>
+    <Card className="group h-full overflow-hidden transition-colors hover:border-input focus-within:border-ring" data-featured={featured || undefined}>
       <Link href={'/article/' + article.id} aria-labelledby={'title-' + article.id}
         className={cn('grid h-full', article.coverImages.length > 0
           ? featured ? 'grid-cols-1 sm:grid-cols-[36%_1fr]' : list ? 'grid-cols-[28%_1fr] sm:grid-cols-[10rem_1fr]' : 'grid-cols-1 grid-rows-[auto_1fr] sm:grid-cols-[32%_1fr] sm:grid-rows-1'

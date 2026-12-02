@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Header } from '@/components/header';
 import { SmoothScroll } from '@/components/smooth-scroll';
 import { VisitNewsRefresh } from '@/components/visit-news-refresh';
 import { ReaderSettingsProvider } from '@/components/reader-settings-provider';
 import { fontVariables } from '@/lib/fonts';
-import { themeBootstrap } from '@/lib/reader-settings';
+import { defaultReaderSettings, readerStyle, themeBootstrap } from '@/lib/reader-settings';
 import { isIndexable, siteDescription, siteName, siteTitle, siteUrl, socialImage } from '@/lib/site-config';
 import 'lenis/dist/lenis.css';
 import './globals.css';
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="bn" className={fontVariables} suppressHydrationWarning>
+    <html lang="bn" className={fontVariables} style={readerStyle(defaultReaderSettings) as CSSProperties} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeBootstrap }} /></head>
       <body>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-5 focus:top-3 focus:z-50 focus:border focus:border-foreground focus:bg-background focus:p-3">

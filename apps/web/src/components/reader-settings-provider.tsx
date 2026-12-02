@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { defaultReaderSettings, legacySettingsStorageKey, readerFonts, readerSettingsSchema, readerThemes, settingsStorageKey, type ReaderSettings } from '@/lib/reader-settings';
+import { defaultReaderSettings, legacySettingsStorageKey, readerSettingsSchema, readerStyle, readerThemes, settingsStorageKey, type ReaderSettings } from '@/lib/reader-settings';
 
 const SettingsContext = createContext<{
   settings: ReaderSettings;
@@ -33,15 +33,9 @@ export function ReaderSettingsProvider({ children }: { children: ReactNode }) {
     const applyTheme = () => { root.dataset.theme = settings.theme === 'system' ? (media.matches ? 'dark' : 'light') : settings.theme; };
     applyTheme();
     media.addEventListener('change', applyTheme);
-    root.style.setProperty('--reader-font-family', readerFonts.find(({ value }) => value === settings.font)!.family);
-    root.style.setProperty('--reader-font-size', settings.fontSize + 'px');
-    root.style.setProperty('--reader-line-height', String(settings.lineHeight));
-    root.style.setProperty('--reader-paragraph-gap', settings.paragraphSpacing + 'px');
-    root.style.setProperty('--reader-align', settings.align);
-    root.style.setProperty('--reader-indent', settings.indent ? '1.5em' : '0');
-    const widths = { compact: ['44rem', '64rem'], comfortable: ['54rem', '80rem'], wide: ['68rem', '96rem'] };
-    root.style.setProperty('--reader-width', widths[settings.width][0]!);
-    root.style.setProperty('--site-width', widths[settings.width][1]!);
+    for (const [property, value] of Object.entries(readerStyle(settings))) {
+      root.style.setProperty(property, value);
+    }
     try { localStorage.setItem(settingsStorageKey, JSON.stringify(settings)); } catch { /* Preferences still work for this session. */ }
     return () => media.removeEventListener('change', applyTheme);
   }, [settings, ready]);

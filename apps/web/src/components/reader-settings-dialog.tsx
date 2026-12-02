@@ -15,7 +15,7 @@ function SpacingSlider({ id, label, value, min, max, step, pixels = false, onCha
   id: string; label: string; value: number; min: number; max: number; step: number;
   pixels?: boolean; onChange: (value: number) => void;
 }) {
-  return <div className="space-y-4">
+  return <div className="space-y-3 sm:space-y-4">
     <div className="flex items-center justify-between gap-3">
       <Label id={id + '-label'} className="text-base">{label}</Label>
       <span className="text-sm text-muted-foreground">{banglaNumber.format(value)}{pixels ? ' পিক্সেল' : ''}</span>
@@ -28,13 +28,13 @@ export function ReaderSettingsDialog() {
   const { settings, update, reset } = useReaderSettings();
   return (
     <Dialog>
-      <DialogTrigger asChild><Button variant="ghost" aria-label="পড়ার সেটিংস" className="h-16 w-10 border-r border-border px-0 sm:w-14"><Settings2 className="!size-5" aria-hidden="true" /></Button></DialogTrigger>
-      <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto sm:max-w-xl" data-lenis-prevent>
-        <DialogHeader>
+      <DialogTrigger asChild><Button variant="ghost" aria-label="পড়ার সেটিংস" className="h-10 w-9 px-0 sm:w-10"><Settings2 className="!size-5" aria-hidden="true" /></Button></DialogTrigger>
+      <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] gap-3 overflow-y-auto p-4 sm:max-w-xl sm:gap-4 sm:p-6" data-lenis-prevent>
+        <DialogHeader className="pr-7 text-left">
           <DialogTitle className="text-2xl">পড়ার সেটিংস</DialogTitle>
           <DialogDescription className="text-base">নিজের মতো সাজিয়ে পড়ুন। এই ব্রাউজারেই আপনার পছন্দ সেভ থাকবে।</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-6 py-2">
+        <div className="grid gap-4 py-2 sm:gap-6">
           <div className="space-y-2">
             <Label htmlFor="reader-font" className="text-base">ফন্ট</Label>
             <Select value={settings.font} onValueChange={(font) => update({ font: font as ReaderSettings['font'] })}>
@@ -44,7 +44,7 @@ export function ReaderSettingsDialog() {
             <p className="text-sm text-muted-foreground">ইংরেজি ফন্টের সঙ্গে বাংলা অক্ষরের জন্য নোটো সেরিফ বাংলা ব্যবহার হবে।</p>
           </div>
           <SpacingSlider id="reader-size" label="লেখার আকার" value={settings.fontSize} min={18} max={30} step={1} pixels onChange={(fontSize) => update({ fontSize })} />
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-3 min-[360px]:grid-cols-2 sm:gap-4">
             <div className="space-y-2">
               <Label htmlFor="reader-width" className="text-base">পাতার প্রস্থ</Label>
               <Select value={settings.width} onValueChange={(width) => update({ width: width as ReaderSettings['width'] })}>
@@ -64,18 +64,22 @@ export function ReaderSettingsDialog() {
           <SpacingSlider id="reader-paragraphs" label="অনুচ্ছেদের ফাঁক" value={settings.paragraphSpacing} min={8} max={48} step={4} pixels onChange={(paragraphSpacing) => update({ paragraphSpacing })} />
           <div className="flex min-h-11 items-center gap-3 border p-3">
             <Checkbox id="reader-indent" checked={settings.indent} onCheckedChange={(checked) => update({ indent: checked === true })} />
-            <Label htmlFor="reader-indent" className="cursor-pointer text-base leading-relaxed">অনুচ্ছেদের প্রথম লাইন একটু ভেতরে</Label>
+            <Label htmlFor="reader-indent" className="cursor-pointer text-base leading-relaxed">পরের অনুচ্ছেদগুলোর প্রথম লাইন একটু ভেতরে</Label>
           </div>
           <fieldset>
             <legend className="mb-3 text-base font-semibold">থিম</legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {readerThemes.map(({ value, label, swatch }) => <Button key={value} type="button" variant={settings.theme === value ? 'default' : 'outline'} aria-pressed={settings.theme === value} onClick={() => update({ theme: value })} className="min-h-11 text-base"><span aria-hidden="true" className="size-3.5 shrink-0 border border-current" style={{ background: swatch }} />{label}</Button>)}
+              {readerThemes.map(({ value, label, swatch }) => (
+                <Button key={value} type="button" variant="outline" aria-pressed={settings.theme === value} onClick={() => update({ theme: value })} className="min-h-11 px-2 text-base aria-pressed:border-ring aria-pressed:bg-accent">
+                  <span aria-hidden="true" className="size-3.5 shrink-0 border border-current" style={{ background: swatch }} />{label}
+                </Button>
+              ))}
             </div>
             <p className="mt-3 text-sm text-muted-foreground">থিম বদলাতে কীবোর্ডে <kbd className="border px-1.5 py-0.5 text-foreground">D</kbd> চাপুন।</p>
           </fieldset>
           <div className="border bg-muted p-4" style={{ fontFamily: readerFonts.find(({ value }) => value === settings.font)!.family, fontSize: settings.fontSize, lineHeight: settings.lineHeight, textAlign: settings.align }}>
             <p>বিজ্ঞান আমাদের প্রশ্ন করতে শেখায়। ছোট একটি প্রশ্ন থেকেই শুরু হতে পারে নতুন আবিষ্কার।</p>
-            <p style={{ marginTop: settings.paragraphSpacing }}>জানার এই যাত্রায় প্রতিটি প্রশ্নই গুরুত্বপূর্ণ। Science begins with curiosity.</p>
+            <p style={{ marginTop: settings.paragraphSpacing, textIndent: 'var(--reader-indent)' }}>জানার এই যাত্রায় প্রতিটি প্রশ্নই গুরুত্বপূর্ণ। Science begins with curiosity.</p>
           </div>
           <Button type="button" variant="outline" onClick={reset} className="min-h-11 text-base">ডিফল্ট সেটিংসে ফিরুন</Button>
         </div>

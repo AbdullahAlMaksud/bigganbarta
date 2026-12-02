@@ -10,7 +10,7 @@ export function PipelineDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="h-16 border-r border-border px-2 text-sm font-medium hover:opacity-80 sm:px-5 sm:text-base">নতুন খবর</Button>
+        <Button className="ml-1 h-10 px-2 text-sm font-medium sm:px-4 sm:text-base">নতুন খবর</Button>
       </DialogTrigger>
       <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] max-w-3xl gap-0 overflow-y-auto p-0" data-lenis-prevent>
         <DialogHeader className="border-b p-5 pr-12 text-left sm:px-6">

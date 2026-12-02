@@ -5,31 +5,22 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 0 0% 8%;
+    --foreground: 0 0% 16%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 8%;
-    --primary: 0 0% 8%;
+    --card-foreground: 0 0% 16%;
+    --primary: 0 0% 16%;
     --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 96%;
-    --secondary-foreground: 0 0% 8%;
+    --secondary-foreground: 0 0% 16%;
     --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 40%;
-    --accent: 0 0% 96%;
-    --accent-foreground: 0 0% 8%;
-    --destructive: 0 0% 8%;
+    --muted-foreground: 0 0% 38%;
+    --accent: 0 0% 93%;
+    --accent-foreground: 0 0% 16%;
+    --destructive: 0 57% 38%;
     --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 85%;
-    --input: 0 0% 85%;
-    --ring: 0 0% 8%;
-    --radius: 0px;
-    --reader-font-family: var(--font-purno), serif;
-    --reader-font-size: 22px;
-    --reader-line-height: 1.9;
-    --reader-align: center;
-    --reader-paragraph-gap: 24px;
-    --reader-indent: 0;
-    --reader-width: 54rem;
-    --site-width: 80rem;
+    --border: 0 0% 88%;
+    --input: 0 0% 72%;
+    --ring: 0 0% 35%;
     color-scheme: light;
   }
 
@@ -46,6 +37,8 @@
     --muted-foreground: 0 0% 70%;
     --accent: 0 0% 19%;
     --accent-foreground: 0 0% 96%;
+    --destructive: 12 55% 72%;
+    --destructive-foreground: 0 0% 8%;
     --border: 0 0% 28%;
     --input: 0 0% 32%;
     --ring: 0 0% 88%;
@@ -77,6 +70,7 @@
     --secondary: 215 25% 19%; --secondary-foreground: 214 25% 91%;
     --muted: 215 25% 19%; --muted-foreground: 215 17% 72%;
     --accent: 215 25% 24%; --accent-foreground: 214 25% 96%;
+    --destructive: 12 55% 72%; --destructive-foreground: 215 32% 12%;
     --border: 215 20% 32%; --input: 215 20% 38%; --ring: 214 25% 86%;
     color-scheme: dark;
   }
@@ -121,18 +115,7 @@
   * {
     @apply border-border;
     scrollbar-width: thin;
-    scrollbar-color: #111 #e5e5e5;
-  }
-
-  /* Chromium uses the square thumb; Firefox keeps its native scrollbar shape. */
-  @supports selector(::-webkit-scrollbar) {
-    * { scrollbar-width: auto; scrollbar-color: auto; }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #e5e5e5; border-radius: 0; }
-    ::-webkit-scrollbar-thumb { background: #111; border-radius: 0; }
-    ::-webkit-scrollbar-thumb:hover { background: #000; }
-    ::-webkit-scrollbar-corner { background: #e5e5e5; }
-    ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+    scrollbar-color: hsl(var(--input)) transparent;
   }
 
   body {
@@ -158,7 +141,10 @@
     max-width: var(--site-width);
   }
 
-  .article-reader { max-width: var(--reader-width); }
+  body:has(.article-reader) .site-container {
+    @apply lg:px-8;
+    max-width: var(--reader-width);
+  }
 
   .reading-content h1 { font-family: var(--reader-font-family); }
 
@@ -189,7 +175,7 @@
     @apply whitespace-pre-line;
   }
 
-  .article-body > p { text-indent: var(--reader-indent); }
+  .article-body > p ~ p { text-indent: var(--reader-indent); }
 
   .article-body h2,
   .article-body h3,
@@ -207,7 +193,7 @@
   .article-body h6 { @apply text-xl; }
   .article-body strong { @apply font-semibold; }
   .article-body blockquote {
-    @apply border-l-2 border-foreground bg-muted p-5 sm:p-6;
+    @apply border-l-2 border-input bg-muted p-5 sm:p-6;
   }
   .article-body blockquote p + p { margin-top: var(--reader-paragraph-gap); }
   .article-body cite {
