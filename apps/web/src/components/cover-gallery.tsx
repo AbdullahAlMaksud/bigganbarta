@@ -36,9 +36,9 @@ export function CoverGallery({ images, title, compact = false, sourceName, hideC
           src={image.src} alt={compact ? '' : image.alt || title}
           width={1200} height={750} loading="lazy" decoding="async"
           referrerPolicy="no-referrer" onError={hideImage}
-          className={cn('w-full object-cover grayscale',
+          className={cn('w-full object-cover',
             compact ? stacked ? 'h-full sm:min-h-44' : 'h-full min-h-44'
-              : 'h-full transition-[filter] duration-300 hover:grayscale-0 motion-reduce:transition-none')}
+              : 'h-full grayscale transition-[filter] duration-300 hover:grayscale-0 motion-reduce:transition-none')}
         />
       </div>
       {!compact && !hideCaption && (
