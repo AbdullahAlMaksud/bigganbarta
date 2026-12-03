@@ -60,8 +60,15 @@ function readProviderError(error: unknown) {
 
 export type GroupingEvidence = { title: string; snippet: string; date: string };
 
-export function createGemini(env: Pick<AppEnv, 'GEMINI_API_KEY' | 'GEMINI_MODEL' | 'AI_REQUEST_INTERVAL_MS'>) {
-  const client = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY, httpOptions: { timeout: 90000 } });
+export function createGemini(env: Pick<AppEnv, 'GEMINI_API_KEY' | 'GEMINI_MODEL' | 'GEMINI_RELAY_URL' | 'API_SECRET' | 'AI_REQUEST_INTERVAL_MS'>) {
+  const relay = env.GEMINI_RELAY_URL;
+  const client = new GoogleGenAI({
+    apiKey: relay ? 'internal-relay' : env.GEMINI_API_KEY,
+    httpOptions: {
+      timeout: 90000,
+      ...(relay && { baseUrl: relay, headers: { 'x-api-secret': env.API_SECRET } }),
+    },
+  });
   let lastRequestAt = 0;
 
   async function generate<T>(

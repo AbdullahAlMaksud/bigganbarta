@@ -10,6 +10,10 @@ const schema = databaseEnvSchema.extend({
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   GEMINI_API_KEY: z.string().trim().min(1),
   GEMINI_MODEL: z.string().trim().min(1).default('gemini-3.5-flash-lite'),
+  GEMINI_RELAY_URL: z.url().refine((value) => {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash;
+  }, 'Use an HTTPS relay URL without credentials or query parameters').optional(),
   API_SECRET: z.string().min(32),
   CORS_ORIGINS: z.string().default('http://localhost:3000').transform((value, context) => {
     const origins = value.split(',').map((origin) => origin.trim()).filter(Boolean);

@@ -17,6 +17,8 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      - key: GEMINI_RELAY_URL
+        value: https://biggandorpon.vercel.app/api/internal/gemini
       - key: API_SECRET
         generateValue: true
       - key: CORS_ORIGINS
